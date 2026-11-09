@@ -3,6 +3,12 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@php
+    $visitorsToday ??= \App\Models\Visitor::where('date', '>=', now()->startOfDay())->count();
+    $visitorsThisWeek ??= \App\Models\Visitor::where('date', '>=', now()->startOfWeek())->count();
+    $visitorsThisMonth ??= \App\Models\Visitor::where('date', '>=', now()->startOfMonth())->count();
+    $totalVisitors ??= \App\Models\Visitor::count();
+@endphp
 <div class="d-flex flex-column gap-4">
     <!-- Welcome Hero Card with Visitor Analytics -->
     <div class="welcome-card d-block">
