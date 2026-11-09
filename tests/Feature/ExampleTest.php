@@ -50,11 +50,29 @@ test('the visitor home page returns a successful response and renders database p
     $indonesianResponse->assertStatus(200)
         ->assertSee('Beranda')
         ->assertSee('Paket CCTV')
-        ->assertSee('Konsultasi Gratis');
+        ->assertSee('Konsultasi Gratis')
+        ->assertSee('cctv, bali, murah, security', false)
+        ->assertSee('application/ld+json', false)
+        ->assertSee('LocalBusiness', false)
+        ->assertSee('OfferCatalog', false)
+        ->assertSee('hreflang="id"', false)
+        ->assertSee('hreflang="en"', false)
+        ->assertSee('rel="canonical"', false);
 });
 
-test('the login page returns a successful response', function () {
+test('the sitemap xml endpoint returns valid xml for search engines', function () {
+    $response = $this->get('/sitemap.xml');
+
+    $response->assertStatus(200)
+        ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+        ->assertSee('<urlset', false)
+        ->assertSee('hreflang="id"', false)
+        ->assertSee('hreflang="en"', false);
+});
+
+test('the login page returns a successful response and has noindex robots tag', function () {
     $response = $this->get('/login');
 
-    $response->assertStatus(200);
+    $response->assertStatus(200)
+        ->assertSee('noindex, nofollow', false);
 });

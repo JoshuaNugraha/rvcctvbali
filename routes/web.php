@@ -20,8 +20,9 @@ use App\Models\Promotion;
 use App\Models\Visitor;
 use Illuminate\Support\Facades\Route;
 
-// Visitor landing page
+// Visitor landing page & SEO sitemap
 Route::get('/', [FrontController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 Route::resource('front', FrontController::class);
 
 // Authentication routes

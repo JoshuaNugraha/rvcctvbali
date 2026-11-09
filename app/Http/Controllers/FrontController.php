@@ -12,6 +12,7 @@ use App\Models\Setting;
 use App\Models\Visitor;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class FrontController extends Controller
@@ -100,5 +101,46 @@ class FrontController extends Controller
     public function destroy(string $id): RedirectResponse
     {
         return redirect()->route('front.index');
+    }
+
+    /**
+     * Generate XML sitemap for search engines.
+     */
+    public function sitemap(): Response
+    {
+        $lastMod = now()->toAtomString();
+        $baseUrl = rtrim(url('/'), '/');
+        $idUrl = route('home', ['lang' => 'id']);
+        $enUrl = route('home', ['lang' => 'en']);
+
+        $xml = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>{$baseUrl}</loc>
+        <lastmod>{$lastMod}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>1.0</priority>
+        <xhtml:link rel="alternate" hreflang="id" href="{$idUrl}"/>
+        <xhtml:link rel="alternate" hreflang="en" href="{$enUrl}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{$baseUrl}"/>
+    </url>
+    <url>
+        <loc>{$idUrl}</loc>
+        <lastmod>{$lastMod}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>{$enUrl}</loc>
+        <lastmod>{$lastMod}</lastmod>
+        <changefreq>daily</changefreq>
+        <priority>0.9</priority>
+    </url>
+</urlset>
+XML;
+
+        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
     }
 }

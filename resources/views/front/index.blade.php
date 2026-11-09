@@ -1,10 +1,238 @@
+@php
+  $isId = ($currentLang ?? 'en') === 'id';
+
+  $addressContent = (array) ($addressSetting?->content ?? []);
+  $formattedAddress = implode(', ', array_filter([
+      $addressContent['street'] ?? null,
+      $addressContent['city'] ?? null,
+      $addressContent['province'] ?? null,
+      $addressContent['postal_code'] ?? null,
+      $addressContent['country'] ?? null,
+  ]));
+  if (empty($formattedAddress)) {
+      $formattedAddress = 'Jl. By Pass Ngurah Rai No. 128, Denpasar Selatan, Bali 80222, Indonesia';
+  }
+
+  $phoneContent = (array) ($phoneSetting?->content ?? []);
+  $displayPhone = $phoneContent['phone_number'] ?? '+62 878-5513-0070';
+  $rawDigitsPhone = preg_replace('/[^0-9]/', '', $displayPhone);
+  if (empty($rawDigitsPhone)) {
+      $rawDigitsPhone = '6287855130070';
+  }
+
+  $socialContent = (array) ($socialSetting?->content ?? []);
+  $instagramUrl = !empty($socialContent['instagram']) ? $socialContent['instagram'] : 'https://instagram.com/rvcctvbali';
+  $facebookUrl = !empty($socialContent['facebook']) ? $socialContent['facebook'] : 'https://facebook.com/rvcctvbali';
+  $youtubeUrl = !empty($socialContent['youtube']) ? $socialContent['youtube'] : 'https://youtube.com/@rvcctvbali';
+  $tiktokUrl = !empty($socialContent['tiktok']) ? $socialContent['tiktok'] : 'https://tiktok.com/@rvcctvbali';
+
+  $seoTitle = $isId
+      ? 'RV CCTV TECHNOLOGY | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali'
+      : 'RV CCTV TECHNOLOGY | Affordable Ready-to-Install CCTV Packages & Security Systems in Bali';
+  $seoDescription = $isId
+      ? 'Distributor resmi & jasa pasang paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz bergaransi resmi.'
+      : 'Official distributor & affordable CCTV installation service in Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security camera packages with official warranty.';
+  $seoKeywords = 'cctv, bali, murah, security, pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, jasa pasang cctv badung gianyar tabanan';
+  $canonicalUrl = url('/');
+  $ogImageUrl = asset('logo.png');
+
+  $schemaPackages = [];
+  if (isset($packageList)) {
+      foreach ($packageList as $idx => $pkg) {
+          $pkgDescRaw = $isId
+              ? ($pkg->description_ina ?: $pkg->description_eng)
+              : ($pkg->description_eng ?: $pkg->description_ina);
+          $pkgBrandList = is_array($pkg->brands) ? array_values($pkg->brands) : [];
+          $schemaPackages[] = [
+              '@type' => 'Offer',
+              'position' => $idx + 1,
+              'name' => $pkg->name,
+              'description' => trim(strip_tags((string) $pkgDescRaw)) ?: ($pkg->name . ' - Paket CCTV Murah & Security System Bali'),
+              'price' => (float) $pkg->price,
+              'priceCurrency' => 'IDR',
+              'availability' => 'https://schema.org/InStock',
+              'url' => $canonicalUrl . '#list-paket',
+              'itemOffered' => [
+                  '@type' => 'Product',
+                  'name' => $pkg->name . ' CCTV Security Bali',
+                  'brand' => [
+                      '@type' => 'Brand',
+                      'name' => $pkgBrandList[0] ?? 'RV CCTV Bali',
+                  ],
+                  'category' => 'CCTV & Security Systems',
+              ],
+          ];
+      }
+  }
+
+  $schemaPromotions = [];
+  if (isset($promotionList)) {
+      foreach ($promotionList as $idx => $promoItem) {
+          $promoDescRaw = $isId
+              ? ($promoItem->description_ina ?: $promoItem->description_eng)
+              : ($promoItem->description_eng ?: $promoItem->description_ina);
+          $schemaPromotions[] = [
+              '@type' => 'Offer',
+              'position' => $idx + 1,
+              'name' => $promoItem->name,
+              'description' => trim(strip_tags((string) $promoDescRaw)) ?: ($promoItem->name . ' - Promo CCTV Murah Bali'),
+              'price' => (float) ($promoItem->price ?? 0),
+              'priceCurrency' => 'IDR',
+              'availability' => 'https://schema.org/InStock',
+              'url' => $canonicalUrl . '#promotions',
+          ];
+      }
+  }
+
+  $schemaProjects = [];
+  if (isset($pastProjectList)) {
+      foreach ($pastProjectList as $idx => $projItem) {
+          $projDescRaw = $isId
+              ? ($projItem->description_ina ?: $projItem->description_eng)
+              : ($projItem->description_eng ?: $projItem->description_ina);
+          $schemaProjects[] = [
+              '@type' => 'ListItem',
+              'position' => $idx + 1,
+              'item' => [
+                  '@type' => 'CreativeWork',
+                  'name' => $projItem->title,
+                  'headline' => $projItem->title . ' - ' . ($projItem->sub_title ?: 'Bali'),
+                  'description' => trim(strip_tags((string) $projDescRaw)) ?: ('Instalasi CCTV & Security System di ' . ($projItem->sub_title ?: 'Bali')),
+                  'contentLocation' => [
+                      '@type' => 'Place',
+                      'name' => $projItem->sub_title ?: 'Bali, Indonesia',
+                  ],
+              ],
+          ];
+      }
+  }
+
+  $jsonLdGraph = [
+      '@context' => 'https://schema.org',
+      '@graph' => [
+          [
+              '@type' => ['LocalBusiness', 'HomeAndConstructionBusiness', 'Store'],
+              '@id' => $canonicalUrl . '/#organization',
+              'name' => 'RV CCTV TECHNOLOGY BALI',
+              'alternateName' => 'RV CCTV Bali - Paket CCTV Murah & Security System',
+              'description' => $seoDescription,
+              'url' => $canonicalUrl,
+              'logo' => $ogImageUrl,
+              'image' => $ogImageUrl,
+              'telephone' => $displayPhone,
+              'priceRange' => 'Rp',
+              'currenciesAccepted' => 'IDR',
+              'paymentAccepted' => 'Cash, Bank Transfer',
+              'address' => [
+                  '@type' => 'PostalAddress',
+                  'streetAddress' => $addressContent['street'] ?? 'Jl. By Pass Ngurah Rai No. 128',
+                  'addressLocality' => $addressContent['city'] ?? 'Denpasar',
+                  'addressRegion' => $addressContent['province'] ?? 'Bali',
+                  'postalCode' => $addressContent['postal_code'] ?? '80222',
+                  'addressCountry' => 'ID',
+              ],
+              'geo' => [
+                  '@type' => 'GeoCoordinates',
+                  'latitude' => -8.7036194,
+                  'longitude' => 115.202374,
+              ],
+              'areaServed' => [
+                  ['@type' => 'AdministrativeArea', 'name' => 'Bali'],
+                  ['@type' => 'City', 'name' => 'Denpasar'],
+                  ['@type' => 'AdministrativeArea', 'name' => 'Badung'],
+                  ['@type' => 'AdministrativeArea', 'name' => 'Gianyar'],
+                  ['@type' => 'AdministrativeArea', 'name' => 'Tabanan'],
+                  ['@type' => 'Place', 'name' => 'Canggu'],
+                  ['@type' => 'Place', 'name' => 'Seminyak'],
+                  ['@type' => 'Place', 'name' => 'Kuta'],
+                  ['@type' => 'Place', 'name' => 'Ubud'],
+                  ['@type' => 'Place', 'name' => 'Jimbaran'],
+                  ['@type' => 'Place', 'name' => 'Nusa Dua'],
+              ],
+              'knowsAbout' => [
+                  'CCTV',
+                  'Bali',
+                  'Paket CCTV Murah',
+                  'Security System',
+                  'IP Camera Installation',
+                  'Hikvision',
+                  'Dahua',
+                  'HiLook',
+                  'Ezviz',
+              ],
+              'sameAs' => array_values(array_filter([$instagramUrl, $facebookUrl, $youtubeUrl, $tiktokUrl])),
+              'hasOfferCatalog' => [
+                  '@type' => 'OfferCatalog',
+                  'name' => 'Paket CCTV Murah & Security System Bali',
+                  'itemListElement' => $schemaPackages,
+              ],
+          ],
+          [
+              '@type' => 'WebSite',
+              '@id' => $canonicalUrl . '/#website',
+              'url' => $canonicalUrl,
+              'name' => 'RV CCTV TECHNOLOGY BALI',
+              'description' => $seoDescription,
+              'inLanguage' => ['id-ID', 'en-US'],
+              'keywords' => $seoKeywords,
+              'publisher' => [
+                  '@id' => $canonicalUrl . '/#organization',
+              ],
+          ],
+          [
+              '@type' => 'ItemList',
+              '@id' => $canonicalUrl . '/#promotions-list',
+              'name' => $isId ? 'Promo Paket CCTV Murah Bali' : 'Special CCTV & Security Promotions in Bali',
+              'itemListElement' => $schemaPromotions,
+          ],
+          [
+              '@type' => 'ItemList',
+              '@id' => $canonicalUrl . '/#projects-list',
+              'name' => $isId ? 'Portofolio Proyek Instalasi CCTV Security Bali' : 'Bali CCTV & Security Installation Portfolio',
+              'itemListElement' => $schemaProjects,
+          ],
+      ],
+  ];
+@endphp
 <!DOCTYPE html>
-<html lang="{{ ($currentLang ?? 'en') === 'id' ? 'id' : 'en' }}">
+<html lang="{{ $isId ? 'id' : 'en' }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ ($currentLang ?? 'en') === 'id' ? 'RV CCTV TECHNOLOGY | Paket CCTV Siap Pasang & Teknisi Profesional di Bali' : 'RV CCTV TECHNOLOGY | Ready-to-Install CCTV Packages & Professional Installation in Bali' }}</title>
-  <meta name="description" content="{{ ($currentLang ?? 'en') === 'id' ? 'Distributor resmi & jasa pasang CCTV profesional di Bali (Denpasar, Badung, Gianyar, Tabanan). Paket CCTV 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz bergaransi resmi.' : 'Official distributor & professional CCTV installation service in Bali (Denpasar, Badung, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz packages with official warranty.' }}">
+  <title>{{ $seoTitle }}</title>
+  <meta name="description" content="{{ $seoDescription }}">
+  <meta name="keywords" content="{{ $seoKeywords }}">
+  <meta name="author" content="RV CCTV TECHNOLOGY BALI">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+  <!-- Local Bali Geo SEO Meta Tags -->
+  <meta name="geo.region" content="ID-BA">
+  <meta name="geo.placename" content="{{ ($addressContent['city'] ?? 'Denpasar') . ', ' . ($addressContent['province'] ?? 'Bali') }}">
+  <meta name="geo.position" content="-8.7036194;115.202374">
+  <meta name="ICBM" content="-8.7036194, 115.202374">
+
+  <!-- Canonical & Multilingual Hreflang Tags -->
+  <link rel="canonical" href="{{ $canonicalUrl }}">
+  <link rel="alternate" hreflang="id" href="{{ route('home', ['lang' => 'id']) }}">
+  <link rel="alternate" hreflang="en" href="{{ route('home', ['lang' => 'en']) }}">
+  <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
+
+  <!-- Open Graph / Facebook / WhatsApp -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RV CCTV TECHNOLOGY BALI">
+  <meta property="og:title" content="{{ $seoTitle }}">
+  <meta property="og:description" content="{{ $seoDescription }}">
+  <meta property="og:url" content="{{ url()->full() }}">
+  <meta property="og:image" content="{{ $ogImageUrl }}">
+  <meta property="og:locale" content="{{ $isId ? 'id_ID' : 'en_US' }}">
+  <meta property="og:locale:alternate" content="{{ $isId ? 'en_US' : 'id_ID' }}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ $seoTitle }}">
+  <meta name="twitter:description" content="{{ $seoDescription }}">
+  <meta name="twitter:image" content="{{ $ogImageUrl }}">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -22,46 +250,21 @@
 
   <!-- Custom Styles -->
   <link rel="stylesheet" href="{{ asset('css/styles.css') }}?v={{ filemtime(public_path('css/styles.css')) }}">
+
+  <!-- Structured Data JSON-LD for LocalBusiness, Packages, Promotions & Past Projects -->
+  <script type="application/ld+json">{!! json_encode($jsonLdGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
-<body data-active-lang="{{ $currentLang ?? 'en' }}" data-wa-phone="{{ preg_replace('/[^0-9]/', '', (string) (($phoneSetting?->content ?? [])['phone_number'] ?? '6287855130070')) ?: '6287855130070' }}">
-  @php
-    $isId = ($currentLang ?? 'en') === 'id';
-
-    $addressContent = (array) ($addressSetting?->content ?? []);
-    $formattedAddress = implode(', ', array_filter([
-        $addressContent['street'] ?? null,
-        $addressContent['city'] ?? null,
-        $addressContent['province'] ?? null,
-        $addressContent['postal_code'] ?? null,
-        $addressContent['country'] ?? null,
-    ]));
-    if (empty($formattedAddress)) {
-        $formattedAddress = 'Jl. By Pass Ngurah Rai No. 128, Denpasar Selatan, Bali 80222, Indonesia';
-    }
-
-    $phoneContent = (array) ($phoneSetting?->content ?? []);
-    $displayPhone = $phoneContent['phone_number'] ?? '+62 878-5513-0070';
-    $rawDigitsPhone = preg_replace('/[^0-9]/', '', $displayPhone);
-    if (empty($rawDigitsPhone)) {
-        $rawDigitsPhone = '6287855130070';
-    }
-
-    $socialContent = (array) ($socialSetting?->content ?? []);
-    $instagramUrl = !empty($socialContent['instagram']) ? $socialContent['instagram'] : 'https://instagram.com/rvcctvbali';
-    $facebookUrl = !empty($socialContent['facebook']) ? $socialContent['facebook'] : 'https://facebook.com/rvcctvbali';
-    $youtubeUrl = !empty($socialContent['youtube']) ? $socialContent['youtube'] : 'https://youtube.com/@rvcctvbali';
-    $tiktokUrl = !empty($socialContent['tiktok']) ? $socialContent['tiktok'] : 'https://tiktok.com/@rvcctvbali';
-  @endphp
+<body data-active-lang="{{ $currentLang ?? 'en' }}" data-wa-phone="{{ $rawDigitsPhone }}">
 
   <!-- ========================================================================
        1. STICKY HEADER WITH OFFICIAL LOGO & MULTILINGUAL NAVIGATION
        ======================================================================== -->
   <header class="main-navbar sticky-top">
     <div class="container">
-      <nav class="navbar navbar-expand-lg p-0">
+      <nav class="navbar navbar-expand-lg p-0" aria-label="Main Navigation">
         <!-- OFFICIAL LOGO IMAGE -->
-        <a class="brand-logo-wrap" href="#home">
-          <img src="{{ asset('logo.png') }}" alt="RV CCTV Technology Logo" class="navbar-logo-img">
+        <a class="brand-logo-wrap" href="#home" title="RV CCTV Technology Bali - Paket CCTV Murah & Security System">
+          <img src="{{ asset('logo.png') }}" alt="RV CCTV Technology Logo - Jasa Pasang CCTV Murah & Security System Bali" class="navbar-logo-img" width="150" height="44">
         </a>
 
         <button class="navbar-toggler navbar-toggler-custom shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
@@ -137,8 +340,13 @@
     <!-- ======================================================================
          2. FULL-WIDTH ANIMATED VIDEO HERO SECTION (8 SECONDS, NO TEXT/BUTTONS)
          ====================================================================== -->
-    <section id="home" class="hero-video-section">
-      <video class="hero-bg-video" autoplay muted loop playsinline>
+    <section id="home" class="hero-video-section" aria-label="{{ $isId ? 'Video Utama Paket CCTV Murah & Security System Bali' : 'Hero Video Affordable CCTV Packages & Security Systems in Bali' }}">
+      <h1 class="visually-hidden">
+        {{ $isId
+          ? 'RV CCTV TECHNOLOGY BALI - Jasa Pasang Paket CCTV Murah & Sistem Kamera Security Terbaik di Bali'
+          : 'RV CCTV TECHNOLOGY BALI - Affordable Ready-to-Install CCTV Packages & Professional Security Systems in Bali' }}
+      </h1>
+      <video class="hero-bg-video" autoplay muted loop playsinline title="RV CCTV Bali - Paket CCTV Murah & Security System">
         <source src="{{ asset('hero-cctv.mp4') }}" type="video/mp4">
       </video>
     </section>
@@ -146,12 +354,12 @@
     <!-- ======================================================================
          3. PROMOTIONS SECTION (TOP OFFERS 3-CARD SLIDER + WIDE BOTTOM BANNER)
          ====================================================================== -->
-    <section id="promotions" class="promotions-section">
+    <section id="promotions" class="promotions-section" aria-labelledby="promotions-heading">
       <div class="container">
         
         <!-- Top Header Row: Title Left, Link Right -->
         <div class="top-offers-header">
-          <h2 class="top-offers-title">{{ $isId ? 'PENAWARAN TERBAIK' : 'TOP OFFERS' }}</h2>
+          <h2 id="promotions-heading" class="top-offers-title">{{ $isId ? 'PENAWARAN TERBAIK' : 'TOP OFFERS' }}</h2>
           <a href="#list-paket" class="top-offers-link">{{ $isId ? 'Lihat Semua Paket' : 'View All Packages' }}</a>
         </div>
 
@@ -196,7 +404,7 @@
                   $slideImg = $slide['image'] ?: ($fallbackPromoImages[$idx % count($fallbackPromoImages)]);
                 @endphp
                 <div class="offer-card offer-card-image" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $slide['name'] }}">
-                  <img src="{{ $slideImg }}" alt="{{ $slide['name'] }}" class="offer-full-img">
+                  <img src="{{ $slideImg }}" alt="{{ $slide['name'] }} - Promo Paket CCTV Murah & Security System Bali" title="{{ $slide['name'] }} - Promo CCTV Murah Bali" class="offer-full-img" loading="lazy" decoding="async">
                 </div>
               @endforeach
             </div>
@@ -209,7 +417,7 @@
 
         <!-- Row 2: Full-Width Bottom Promo Banner (Full Image, No Text) -->
         <div class="offer-wide-banner-clean mt-4" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $isId ? 'Promo Banner Spesial' : 'Special Banner Promo' }}">
-          <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80" alt="Special CCTV Promotion Banner" class="offer-wide-full-img">
+          <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80" alt="Promo Spesial Paket Pasang CCTV Murah & Security System Bali - RV CCTV Technology" title="Promo Paket CCTV Murah & Security System di Bali" class="offer-wide-full-img" loading="lazy" decoding="async">
         </div>
 
       </div>
@@ -218,7 +426,7 @@
     <!-- ======================================================================
          4. ANALOG CCTV PACKAGE LIST (DYNAMIC FROM DATABASE)
          ====================================================================== -->
-    <section id="list-paket" class="section-spacer bg-white border-top border-bottom">
+    <section id="list-paket" class="section-spacer bg-white border-top border-bottom" aria-labelledby="packages-heading">
       <div class="container">
 
         <!-- Special Website Pricing Banner -->
@@ -228,7 +436,7 @@
               <div class="web-special-tag">
                 {{ $isId ? 'PROMO EKSKLUSIF ONLINE' : 'EXCLUSIVE ONLINE PROMO' }}
               </div>
-              <h2 class="h3 fw-bolder mb-1 text-white">
+              <h2 id="packages-heading" class="h3 fw-bolder mb-1 text-white">
                 {{ $isId ? 'Harga Spesial Pemesanan Website' : 'Special Website Order Pricing' }}
               </h2>
             </div>
@@ -256,6 +464,11 @@
             <h3 class="h4 fw-bolder mb-1">
               {{ $isId ? 'Paket Kamera Analog Siap Pasang' : 'Ready-to-Install Analog Camera Packages' }}
             </h3>
+            <p class="small text-muted mb-0">
+              {{ $isId
+                ? 'Pilihan paket CCTV murah & sistem security bergaransi resmi untuk rumah, vila, toko, dan kantor di seluruh Bali.'
+                : 'Affordable CCTV packages & official warranty security systems for homes, villas, shops, and offices across Bali.' }}
+            </p>
           </div>
           <div class="col-lg-6 text-lg-end mt-3 mt-lg-0">
             <div class="channel-selector-pills" role="group">
@@ -426,11 +639,11 @@
     <!-- ======================================================================
          5. PAST PROJECTS (BALI INSTALLATION PORTFOLIO)
          ====================================================================== -->
-    <section id="past-projects" class="section-spacer" style="background-color: var(--bg-dark); color: #FFFFFF;">
+    <section id="past-projects" class="section-spacer" style="background-color: var(--bg-dark); color: #FFFFFF;" aria-labelledby="projects-heading">
       <div class="container">
         <div class="row align-items-end mb-4 mb-lg-5">
           <div class="col-lg-8">
-            <h2 class="display-6 fw-bolder mb-2">
+            <h2 id="projects-heading" class="display-6 fw-bolder mb-2">
               {{ $isId ? 'Proyek Kami' : 'Past Projects' }}
             </h2>
             <p class="text-white-50 mb-0">
@@ -448,14 +661,15 @@
               $projectDesc = $isId
                 ? ($projectItem->description_ina ?: $projectItem->description_eng)
                 : ($projectItem->description_eng ?: $projectItem->description_ina);
+              $projectAlt = $projectItem->title . ' - Instalasi CCTV Murah & Security System ' . ($projectItem->sub_title ?: 'Bali');
             @endphp
             <div class="col-12 col-md-4">
               <div class="project-monitor-card">
                 <div class="project-img-wrap">
                   @if($projectMediaUrl)
-                    <img src="{{ $projectMediaUrl }}" alt="{{ $projectItem->title }}">
+                    <img src="{{ $projectMediaUrl }}" alt="{{ $projectAlt }}" title="{{ $projectAlt }}" loading="lazy" decoding="async">
                   @else
-                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="{{ $projectItem->title }}">
+                    <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="{{ $projectAlt }}" title="{{ $projectAlt }}" loading="lazy" decoding="async">
                   @endif
                 </div>
                 <div class="p-4">
@@ -476,7 +690,7 @@
             <div class="col-12 col-md-4">
               <div class="project-monitor-card">
                 <div class="project-img-wrap">
-                  <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Private Villa CCTV Installation">
+                  <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="Private Villa CCTV Security Installation Bali" loading="lazy" decoding="async">
                 </div>
                 <div class="p-4">
                   <span class="font-mono-tech text-brand-red small fw-bold">CANGGU &amp; SEMINYAK</span>
@@ -496,7 +710,7 @@
     <!-- ======================================================================
          6. ABOUT US (WHY CHOOSE US & SHOWROOM)
          ====================================================================== -->
-    <section id="about-us" class="section-spacer">
+    <section id="about-us" class="section-spacer" aria-labelledby="about-heading">
       <div class="container">
         <div class="row g-4 g-lg-5 align-items-center">
           
@@ -508,11 +722,12 @@
                 $aboutDesc = $isId
                   ? ($aboutUsRecord?->description_ina ?: $aboutUsRecord?->description_eng)
                   : ($aboutUsRecord?->description_eng ?: $aboutUsRecord?->description_ina);
+                $aboutImgAlt = ($aboutUsRecord?->title ?: 'RV CCTV Showroom Bali') . ' - Distributor Paket CCTV Murah & Security System di Bali';
               @endphp
               @if($aboutMediaUrl)
-                <img src="{{ $aboutMediaUrl }}" alt="RV CCTV Showroom">
+                <img src="{{ $aboutMediaUrl }}" alt="{{ $aboutImgAlt }}" title="{{ $aboutImgAlt }}" loading="lazy" decoding="async">
               @else
-                <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80" alt="RV CCTV Showroom and Consultation Team">
+                <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=80" alt="{{ $aboutImgAlt }}" title="{{ $aboutImgAlt }}" loading="lazy" decoding="async">
               @endif
               <div class="position-relative z-2">
                 <span class="badge bg-brand-red font-mono-tech mb-2">
@@ -543,7 +758,7 @@
                 ? ($aboutUsRecord?->headline_ina ?: $aboutUsRecord?->headline_eng ?: 'Solusi Keamanan CCTV Terlengkap di Bali dari Konsultasi hingga Garansi Purnajual.')
                 : ($aboutUsRecord?->headline_eng ?: $aboutUsRecord?->headline_ina ?: 'Complete Security Solutions in Bali from Consultation to After-Sales Support.');
             @endphp
-            <h2 class="display-6 fw-bolder mb-3">
+            <h2 id="about-heading" class="display-6 fw-bolder mb-3">
               {{ $aboutHeadline }}
             </h2>
             <div class="text-muted mb-4">
@@ -641,25 +856,25 @@
         
         <div class="col-lg-4">
           <div class="footer-logo-box mb-3">
-            <img src="{{ asset('logo.png') }}" alt="RV CCTV Technology Logo">
+            <img src="{{ asset('logo.png') }}" alt="RV CCTV Technology Bali - Paket CCTV Murah & Security System" loading="lazy" decoding="async" width="150" height="44">
           </div>
           <p class="small mb-3" style="max-width: 420px;">
             {{ $isId
-              ? 'Paket CCTV siap pasang, IP Camera, dan layanan instalasi profesional untuk Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), dan seluruh wilayah Bali.'
-              : 'Ready-to-install CCTV packages, IP Cameras, and professional installation services for Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), and all across Bali.' }}
+              ? 'Paket CCTV murah siap pasang, IP Camera, dan layanan instalasi sistem security profesional untuk Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), dan seluruh wilayah Bali.'
+              : 'Affordable ready-to-install CCTV packages, IP Cameras, and professional security system installation services for Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), and all across Bali.' }}
           </p>
-          <div class="small text-white">
+          <address class="small text-white mb-0" style="font-style: normal;">
             <div>
               <strong>{{ $isId ? 'Area Layanan & Alamat:' : 'Service Area & Address:' }}</strong>
               {{ $formattedAddress }}
             </div>
             <div>
               <strong>{{ $isId ? 'WhatsApp & Kontak:' : 'WhatsApp & Contact Person:' }}</strong>
-              <a href="https://wa.me/{{ $rawDigitsPhone }}" target="_blank" rel="noopener" class="text-white text-decoration-none">
+              <a href="https://wa.me/{{ $rawDigitsPhone }}" target="_blank" rel="noopener noreferrer" class="text-white text-decoration-none">
                 {{ $displayPhone }}
               </a>
             </div>
-          </div>
+          </address>
         </div>
 
         <div class="col-6 col-lg-2">

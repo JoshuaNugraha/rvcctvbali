@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Admin Sign In - RV CCTV Bali</title>
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">

@@ -11,13 +11,26 @@ return [
          * The default configurations to be used by the meta generator.
          */
         'defaults' => [
-            'title' => "It's Over 9000!", // set false to total remove
-            'titleBefore' => false, // Put defaults.title before page title, like 'It's Over 9000! - Dashboard'
-            'description' => 'For those who helped create the Genki Dama', // set false to total remove
-            'separator' => ' - ',
-            'keywords' => [],
-            'canonical' => false, // Set to null or 'full' to use Url::full(), set to 'current' to use Url::current(), set false to total remove
-            'robots' => false, // Set to 'all', 'none' or any combination of index/noindex and follow/nofollow
+            'title' => 'RV CCTV Bali | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali',
+            'titleBefore' => false,
+            'description' => 'Jasa pasang & distributor resmi paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz bergaransi resmi.',
+            'separator' => ' | ',
+            'keywords' => [
+                'cctv',
+                'bali',
+                'murah',
+                'security',
+                'pasang cctv bali',
+                'paket cctv murah bali',
+                'cctv security bali',
+                'jual cctv murah bali',
+                'instalasi cctv denpasar',
+                'cctv hikvision bali',
+                'cctv dahua bali',
+                'kamera security vila bali',
+            ],
+            'canonical' => 'current',
+            'robots' => 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1',
         ],
         /*
          * Webmaster tags are always added.
@@ -38,11 +51,11 @@ return [
          * The default configurations to be used by the opengraph generator.
          */
         'defaults' => [
-            'title' => 'Over 9000 Thousand!', // set false to total remove
-            'description' => 'For those who helped create the Genki Dama', // set false to total remove
-            'url' => false, // Set null for using Url::current(), set false to total remove
-            'type' => false,
-            'site_name' => false,
+            'title' => 'RV CCTV Bali | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali',
+            'description' => 'Jasa pasang & distributor resmi paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis bergaransi resmi.',
+            'url' => null,
+            'type' => 'website',
+            'site_name' => 'RV CCTV TECHNOLOGY BALI',
             'images' => [],
         ],
     ],
@@ -51,8 +64,8 @@ return [
          * The default values to be used by the twitter cards generator.
          */
         'defaults' => [
-            // 'card'        => 'summary',
-            // 'site'        => '@LuizVinicius73',
+            'card' => 'summary_large_image',
+            'site' => '@rvcctvbali',
         ],
     ],
     'json-ld' => [
@@ -60,10 +73,10 @@ return [
          * The default configurations to be used by the json-ld generator.
          */
         'defaults' => [
-            'title' => 'Over 9000 Thousand!', // set false to total remove
-            'description' => 'For those who helped create the Genki Dama', // set false to total remove
-            'url' => false, // Set to null or 'full' to use Url::full(), set to 'current' to use Url::current(), set false to total remove
-            'type' => 'WebPage',
+            'title' => 'RV CCTV Bali | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali',
+            'description' => 'Jasa pasang & distributor resmi paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis bergaransi resmi.',
+            'url' => 'current',
+            'type' => 'LocalBusiness',
             'images' => [],
         ],
     ],
