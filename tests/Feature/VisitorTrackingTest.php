@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Models\Visitor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -67,6 +68,20 @@ test('authenticated admin visiting the landing page is not counted', function ()
 
     $response->assertStatus(200);
     $this->assertDatabaseCount('visitors', 0);
+});
+
+test('search engine crawlers are not tracked or delayed by external geolocation lookup', function () {
+    Http::fake();
+
+    $response = $this->withHeaders([
+        'User-Agent' => 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    ])
+        ->withServerVariables(['REMOTE_ADDR' => '66.249.66.1'])
+        ->get('/');
+
+    $response->assertStatus(200);
+    $this->assertDatabaseCount('visitors', 0);
+    Http::assertNothingSent();
 });
 
 test('admin dashboard renders visitor statistics for today, week, and month', function () {

@@ -20,16 +20,15 @@ use App\Models\Promotion;
 use App\Models\Visitor;
 use Illuminate\Support\Facades\Route;
 
-// Visitor landing page & SEO sitemap
+// Visitor landing page & SEO endpoints
 Route::get('/', [FrontController::class, 'index'])->name('home');
+Route::get('/robots.txt', [FrontController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
-Route::resource('front', FrontController::class);
 
 // Authentication routes
 Route::get('/login', [LoginController::class, 'index'])->name('login');
 Route::post('/login', [LoginController::class, 'store'])->name('login.post');
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
-Route::resource('login-session', LoginController::class);
 
 // Admin group
 Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () {

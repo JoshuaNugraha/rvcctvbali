@@ -35,12 +35,12 @@ class Visitor extends Model
     }
 
     /**
-     * Record a new visitor entry if the visitor is not an authenticated admin
-     * and has not visited within the last 5 hours.
+     * Record a new visitor entry if the visitor is not an authenticated admin,
+     * is not a search engine crawler/bot, and has not visited within the last 5 hours.
      */
     public static function recordVisit(Request $request): ?self
     {
-        if (auth()->check()) {
+        if (auth()->check() || static::isBotRequest($request)) {
             return null;
         }
 
@@ -66,6 +66,50 @@ class Visitor extends Model
             'date' => now(),
             'location' => $location,
         ]);
+    }
+
+    /**
+     * Determine whether the incoming request originates from a known crawler or bot.
+     */
+    public static function isBotRequest(Request $request): bool
+    {
+        $userAgent = strtolower((string) $request->userAgent());
+        if ($userAgent === '') {
+            return false;
+        }
+
+        $botSignatures = [
+            'googlebot',
+            'google-inspectiontool',
+            'googleother',
+            'adsbot-google',
+            'storebot-google',
+            'bingbot',
+            'slurp',
+            'duckduckbot',
+            'baiduspider',
+            'yandex',
+            'facebookexternalhit',
+            'facebot',
+            'meta-external',
+            'twitterbot',
+            'whatsapp',
+            'applebot',
+            'semrushbot',
+            'ahrefsbot',
+            'mj12bot',
+            'dotbot',
+            'crawler',
+            'spider',
+        ];
+
+        foreach ($botSignatures as $signature) {
+            if (str_contains($userAgent, $signature)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

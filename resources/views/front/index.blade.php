@@ -33,25 +33,28 @@
       ? 'Distributor resmi & jasa pasang paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz bergaransi resmi.'
       : 'Official distributor & affordable CCTV installation service in Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security camera packages with official warranty.';
   $seoKeywords = 'cctv, bali, murah, security, pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, jasa pasang cctv badung gianyar tabanan';
-  $canonicalUrl = url('/');
+  $baseUrl = rtrim(url('/'), '/');
+  $enUrl = $baseUrl;
+  $idUrl = route('home', ['lang' => 'id']);
+  $canonicalUrl = $isId ? $idUrl : $enUrl;
+  $pageAnchorBase = $isId ? $idUrl : $baseUrl . '/';
   $ogImageUrl = asset('logo.png');
 
   $schemaPackages = [];
   if (isset($packageList)) {
-      foreach ($packageList as $idx => $pkg) {
+      foreach ($packageList as $pkg) {
           $pkgDescRaw = $isId
               ? ($pkg->description_ina ?: $pkg->description_eng)
               : ($pkg->description_eng ?: $pkg->description_ina);
           $pkgBrandList = is_array($pkg->brands) ? array_values($pkg->brands) : [];
           $schemaPackages[] = [
               '@type' => 'Offer',
-              'position' => $idx + 1,
               'name' => $pkg->name,
               'description' => trim(strip_tags((string) $pkgDescRaw)) ?: ($pkg->name . ' - Paket CCTV Murah & Security System Bali'),
               'price' => (float) $pkg->price,
               'priceCurrency' => 'IDR',
               'availability' => 'https://schema.org/InStock',
-              'url' => $canonicalUrl . '#list-paket',
+              'url' => $pageAnchorBase . '#list-paket',
               'itemOffered' => [
                   '@type' => 'Product',
                   'name' => $pkg->name . ' CCTV Security Bali',
@@ -72,14 +75,17 @@
               ? ($promoItem->description_ina ?: $promoItem->description_eng)
               : ($promoItem->description_eng ?: $promoItem->description_ina);
           $schemaPromotions[] = [
-              '@type' => 'Offer',
+              '@type' => 'ListItem',
               'position' => $idx + 1,
-              'name' => $promoItem->name,
-              'description' => trim(strip_tags((string) $promoDescRaw)) ?: ($promoItem->name . ' - Promo CCTV Murah Bali'),
-              'price' => (float) ($promoItem->price ?? 0),
-              'priceCurrency' => 'IDR',
-              'availability' => 'https://schema.org/InStock',
-              'url' => $canonicalUrl . '#promotions',
+              'item' => [
+                  '@type' => 'Offer',
+                  'name' => $promoItem->name,
+                  'description' => trim(strip_tags((string) $promoDescRaw)) ?: ($promoItem->name . ' - Promo CCTV Murah Bali'),
+                  'price' => (float) ($promoItem->price ?? 0),
+                  'priceCurrency' => 'IDR',
+                  'availability' => 'https://schema.org/InStock',
+                  'url' => $pageAnchorBase . '#promotions',
+              ],
           ];
       }
   }
@@ -112,11 +118,11 @@
       '@graph' => [
           [
               '@type' => ['LocalBusiness', 'HomeAndConstructionBusiness', 'Store'],
-              '@id' => $canonicalUrl . '/#organization',
+              '@id' => $baseUrl . '/#organization',
               'name' => 'RV CCTV TECHNOLOGY BALI',
               'alternateName' => 'RV CCTV Bali - Paket CCTV Murah & Security System',
               'description' => $seoDescription,
-              'url' => $canonicalUrl,
+              'url' => $baseUrl,
               'logo' => $ogImageUrl,
               'image' => $ogImageUrl,
               'telephone' => $displayPhone,
@@ -169,25 +175,25 @@
           ],
           [
               '@type' => 'WebSite',
-              '@id' => $canonicalUrl . '/#website',
-              'url' => $canonicalUrl,
+              '@id' => $baseUrl . '/#website',
+              'url' => $baseUrl,
               'name' => 'RV CCTV TECHNOLOGY BALI',
               'description' => $seoDescription,
               'inLanguage' => ['id-ID', 'en-US'],
               'keywords' => $seoKeywords,
               'publisher' => [
-                  '@id' => $canonicalUrl . '/#organization',
+                  '@id' => $baseUrl . '/#organization',
               ],
           ],
           [
               '@type' => 'ItemList',
-              '@id' => $canonicalUrl . '/#promotions-list',
+              '@id' => $baseUrl . '/#promotions-list',
               'name' => $isId ? 'Promo Paket CCTV Murah Bali' : 'Special CCTV & Security Promotions in Bali',
               'itemListElement' => $schemaPromotions,
           ],
           [
               '@type' => 'ItemList',
-              '@id' => $canonicalUrl . '/#projects-list',
+              '@id' => $baseUrl . '/#projects-list',
               'name' => $isId ? 'Portofolio Proyek Instalasi CCTV Security Bali' : 'Bali CCTV & Security Installation Portfolio',
               'itemListElement' => $schemaProjects,
           ],
@@ -204,6 +210,9 @@
   <meta name="keywords" content="{{ $seoKeywords }}">
   <meta name="author" content="RV CCTV TECHNOLOGY BALI">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  @if(config('seotools.meta.webmaster_tags.google'))
+  <meta name="google-site-verification" content="{{ config('seotools.meta.webmaster_tags.google') }}">
+  @endif
 
   <!-- Local Bali Geo SEO Meta Tags -->
   <meta name="geo.region" content="ID-BA">
@@ -213,17 +222,17 @@
 
   <!-- Canonical & Multilingual Hreflang Tags -->
   <link rel="canonical" href="{{ $canonicalUrl }}">
-  <link rel="alternate" hreflang="id" href="{{ route('home', ['lang' => 'id']) }}">
-  <link rel="alternate" hreflang="en" href="{{ route('home', ['lang' => 'en']) }}">
-  <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
-  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
+  <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
+  <link rel="alternate" hreflang="id" href="{{ $idUrl }}">
+  <link rel="alternate" hreflang="x-default" href="{{ $baseUrl }}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
 
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RV CCTV TECHNOLOGY BALI">
   <meta property="og:title" content="{{ $seoTitle }}">
   <meta property="og:description" content="{{ $seoDescription }}">
-  <meta property="og:url" content="{{ url()->full() }}">
+  <meta property="og:url" content="{{ $canonicalUrl }}">
   <meta property="og:image" content="{{ $ogImageUrl }}">
   <meta property="og:locale" content="{{ $isId ? 'id_ID' : 'en_US' }}">
   <meta property="og:locale:alternate" content="{{ $isId ? 'en_US' : 'id_ID' }}">
@@ -346,7 +355,7 @@
           ? 'RV CCTV TECHNOLOGY BALI - Jasa Pasang Paket CCTV Murah & Sistem Kamera Security Terbaik di Bali'
           : 'RV CCTV TECHNOLOGY BALI - Affordable Ready-to-Install CCTV Packages & Professional Security Systems in Bali' }}
       </h1>
-      <video class="hero-bg-video" autoplay muted loop playsinline title="RV CCTV Bali - Paket CCTV Murah & Security System">
+      <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" title="RV CCTV Bali - Paket CCTV Murah & Security System">
         <source src="{{ asset('hero-cctv.mp4') }}" type="video/mp4">
       </video>
     </section>

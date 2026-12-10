@@ -36,7 +36,7 @@ return [
          * Webmaster tags are always added.
          */
         'webmaster_tags' => [
-            'google' => null,
+            'google' => env('GOOGLE_SITE_VERIFICATION'),
             'bing' => null,
             'alexa' => null,
             'pinterest' => null,

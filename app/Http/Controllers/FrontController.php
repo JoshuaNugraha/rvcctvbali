@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutFeature;
 use App\Models\AboutUs;
 use App\Models\Brand;
 use App\Models\Channel;
@@ -10,9 +11,9 @@ use App\Models\PastProject;
 use App\Models\Promotion;
 use App\Models\Setting;
 use App\Models\Visitor;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class FrontController extends Controller
@@ -56,91 +57,84 @@ class FrontController extends Controller
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Generate dynamic robots.txt with an absolute sitemap URL for search engine crawlers.
      */
-    public function create(Request $request): View
+    public function robots(): Response
     {
-        return $this->index($request);
+        $sitemapUrl = route('sitemap');
+
+        $content = <<<TXT
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /login
+Disallow: /logout
+
+Sitemap: {$sitemapUrl}
+TXT;
+
+        return response($content."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request): RedirectResponse
-    {
-        return redirect()->route('front.index');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Request $request, string $id): View
-    {
-        return $this->index($request);
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Request $request, string $id): View
-    {
-        return $this->index($request);
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id): RedirectResponse
-    {
-        return redirect()->route('front.index');
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id): RedirectResponse
-    {
-        return redirect()->route('front.index');
-    }
-
-    /**
-     * Generate XML sitemap for search engines.
+     * Generate XML sitemap with reciprocal hreflang links for search engines.
      */
     public function sitemap(): Response
     {
-        $lastMod = now()->toAtomString();
+        $lastMod = $this->resolveLastModifiedDate()->toAtomString();
         $baseUrl = rtrim(url('/'), '/');
         $idUrl = route('home', ['lang' => 'id']);
-        $enUrl = route('home', ['lang' => 'en']);
+
+        $escapedBaseUrl = htmlspecialchars($baseUrl, ENT_XML1, 'UTF-8');
+        $escapedIdUrl = htmlspecialchars($idUrl, ENT_XML1, 'UTF-8');
+
+        $hreflangLinks = <<<XML
+        <xhtml:link rel="alternate" hreflang="en" href="{$escapedBaseUrl}"/>
+        <xhtml:link rel="alternate" hreflang="id" href="{$escapedIdUrl}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{$escapedBaseUrl}"/>
+XML;
 
         $xml = <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
     <url>
-        <loc>{$baseUrl}</loc>
+        <loc>{$escapedBaseUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
-        <changefreq>daily</changefreq>
+        <changefreq>weekly</changefreq>
         <priority>1.0</priority>
-        <xhtml:link rel="alternate" hreflang="id" href="{$idUrl}"/>
-        <xhtml:link rel="alternate" hreflang="en" href="{$enUrl}"/>
-        <xhtml:link rel="alternate" hreflang="x-default" href="{$baseUrl}"/>
+{$hreflangLinks}
     </url>
     <url>
-        <loc>{$idUrl}</loc>
+        <loc>{$escapedIdUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.9</priority>
-    </url>
-    <url>
-        <loc>{$enUrl}</loc>
-        <lastmod>{$lastMod}</lastmod>
-        <changefreq>daily</changefreq>
-        <priority>0.9</priority>
+        <changefreq>weekly</changefreq>
+        <priority>1.0</priority>
+{$hreflangLinks}
     </url>
 </urlset>
 XML;
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /**
+     * Resolve the latest content update timestamp across public landing page data.
+     */
+    private function resolveLastModifiedDate(): Carbon
+    {
+        $timestamps = collect([
+            Package::query()->max('updated_at'),
+            Promotion::query()->max('updated_at'),
+            PastProject::query()->max('updated_at'),
+            AboutUs::query()->max('updated_at'),
+            AboutFeature::query()->max('updated_at'),
+            Setting::query()->max('updated_at'),
+        ])
+            ->filter()
+            ->map(fn (mixed $timestamp): Carbon => Carbon::parse($timestamp));
+
+        return $timestamps->max() ?? now();
     }
 }
