@@ -138,7 +138,7 @@
           <img src="{{ asset('logo.png') }}" alt="RV CCTV Technology Bali Logo" class="navbar-logo-img" width="150" height="44">
         </a>
 
-        <div class="ms-auto d-flex flex-wrap align-items-center gap-2">
+        <div class="ms-auto d-flex flex-wrap align-items-center gap-2 detail-nav-actions">
           <a href="{{ $homeUrl }}#past-projects" class="nav-pill-link text-decoration-none">
             {{ $isId ? '← Semua Proyek' : '← All Projects' }}
           </a>

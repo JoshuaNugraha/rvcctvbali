@@ -4,6 +4,7 @@ use App\Models\Brand;
 use App\Models\Channel;
 use App\Models\Package;
 use App\Models\PastProject;
+use App\Models\Promotion;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -203,4 +204,31 @@ test('the login page returns a successful response and has noindex robots tag', 
 
     $response->assertStatus(200)
         ->assertSee('noindex, nofollow', false);
+});
+
+test('the promotions section renders contextual SEO markup, dimensions, and image structured data', function () {
+    Promotion::query()->create([
+        'sequence' => 1,
+        'name' => 'Promo CCTV Vila Canggu',
+        'slug' => 'promo-cctv-vila-canggu',
+        'description_ina' => 'Diskon 15% paket IP Camera 8 channel untuk vila di Canggu.',
+        'description_eng' => '15% off 8-channel IP Camera package for villas in Canggu.',
+        'price' => 6500000,
+    ]);
+
+    $idResponse = $this->get('/');
+    $idResponse->assertStatus(200)
+        ->assertSee('Promo CCTV Vila Canggu')
+        ->assertSee('Diskon 15% paket IP Camera 8 channel untuk vila di Canggu.')
+        ->assertSee('Promo Paket CCTV ColorVu Full Color Malam Hari Bali')
+        ->assertSee('width="900" height="675"', false)
+        ->assertSee('width="1400" height="400"', false)
+        ->assertSee('<figcaption class="visually-hidden">', false)
+        ->assertSee('"image":"https://images.unsplash.com/', false);
+
+    $enResponse = $this->get('/?lang=en');
+    $enResponse->assertStatus(200)
+        ->assertSee('15% off 8-channel IP Camera package for villas in Canggu.')
+        ->assertSee('Bali ColorVu Full-Color Night Vision CCTV Promo')
+        ->assertSee('Special Affordable CCTV Installation Banner Promo Bali');
 });

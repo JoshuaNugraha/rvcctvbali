@@ -126,26 +126,84 @@
       }
   }
 
-  $schemaPromotions = [];
-  if (isset($promotionList)) {
-      foreach ($promotionList as $idx => $promoItem) {
+  $fallbackPromoItems = [
+      [
+          'name' => $isId ? 'Diskon Akhir Tahun Paket IP Camera CCTV Vila Bali' : 'Bali Villa Security Year-End Special Discount',
+          'description' => $isId
+              ? 'Diskon 15% sistem IP Camera 8-channel dan 16-channel untuk vila di Badung & Gianyar Bali, termasuk survei lokasi gratis.'
+              : 'Get 15% discount on 8-channel and 16-channel IP Camera security systems for Bali villas in Badung and Gianyar with free site survey.',
+          'price' => 6500000,
+          'image' => 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=900&q=80',
+      ],
+      [
+          'name' => $isId ? 'Promo Starter Kit CCTV Wireless Wi-Fi EZVIZ Bali' : 'Smart Wireless CCTV Starter Kit Promo Bali',
+          'description' => $isId
+              ? 'Paket 2 kamera CCTV wireless Wi-Fi EZVIZ dengan audio dua arah, deteksi manusia, dan pantau langsung dari HP.'
+              : 'EZVIZ 2-camera smart wireless Wi-Fi CCTV kit with two-way audio, human detection alerts, and mobile app monitoring.',
+          'price' => 1750000,
+          'image' => 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
+      ],
+      [
+          'name' => $isId ? 'Promo Paket CCTV ColorVu Full Color Malam Hari Bali' : 'Bali ColorVu Full-Color Night Vision CCTV Promo',
+          'description' => $isId
+              ? 'Paket pasang CCTV ColorVu 24 jam berwarna jernih di malam hari untuk rumah, kafe, dan vila di Denpasar, Canggu & Ubud.'
+              : '24/7 full-color night vision ColorVu CCTV installation package for homes, cafes, and villas across Denpasar, Canggu & Ubud.',
+          'price' => 3850000,
+          'image' => 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80',
+      ],
+      [
+          'name' => $isId ? 'Promo Paket CCTV Toko, Kantor & Gudang Bali' : 'Commercial Shop, Office & Warehouse CCTV Promo Bali',
+          'description' => $isId
+              ? 'Solusi paket CCTV 8 hingga 16 channel dengan NVR, HDD surveillance, dan instalasi kabel rapi bergaransi resmi di Bali.'
+              : '8 to 16 channel business CCTV surveillance package with NVR, surveillance HDD, neat conduit installation, and official Bali warranty.',
+          'price' => 7450000,
+          'image' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+      ],
+  ];
+
+  $promoSlides = [];
+  if (isset($promotionList) && $promotionList->count() > 0) {
+      foreach ($promotionList as $idx => $promo) {
+          $fallbackItem = $fallbackPromoItems[$idx % count($fallbackPromoItems)];
           $promoDescRaw = $isId
-              ? ($promoItem->description_ina ?: $promoItem->description_eng)
-              : ($promoItem->description_eng ?: $promoItem->description_ina);
-          $schemaPromotions[] = [
-              '@type' => 'ListItem',
-              'position' => $idx + 1,
-              'item' => [
-                  '@type' => 'Offer',
-                  'name' => $promoItem->name,
-                  'description' => trim(strip_tags((string) $promoDescRaw)) ?: ($promoItem->name . ' - Promo CCTV Murah Bali'),
-                  'price' => (float) ($promoItem->price ?? 0),
-                  'priceCurrency' => 'IDR',
-                  'availability' => 'https://schema.org/InStock',
-                  'url' => $pageAnchorBase . '#promotions',
-              ],
+              ? ($promo->description_ina ?: $promo->description_eng)
+              : ($promo->description_eng ?: $promo->description_ina);
+          $promoDescClean = trim(strip_tags((string) $promoDescRaw)) ?: $fallbackItem['description'];
+          $mediaUrl = $promo->getFirstMediaUrl('promotion_image');
+
+          $promoSlides[] = [
+              'name' => $promo->name,
+              'description' => $promoDescClean,
+              'price' => (float) ($promo->price ?? 0),
+              'image' => $mediaUrl ?: $fallbackItem['image'],
           ];
       }
+  }
+
+  while (count($promoSlides) < 4) {
+      $idx = count($promoSlides);
+      $promoSlides[] = $fallbackPromoItems[$idx % count($fallbackPromoItems)];
+  }
+
+  $schemaPromotions = [];
+  foreach ($promoSlides as $idx => $promoSlide) {
+      $offerSchema = [
+          '@type' => 'Offer',
+          'name' => $promoSlide['name'],
+          'description' => $promoSlide['description'],
+          'image' => $promoSlide['image'],
+          'priceCurrency' => 'IDR',
+          'availability' => 'https://schema.org/InStock',
+          'url' => $pageAnchorBase . '#promotions',
+      ];
+      if (!empty($promoSlide['price'])) {
+          $offerSchema['price'] = (float) $promoSlide['price'];
+      }
+      $schemaPromotions[] = [
+          '@type' => 'ListItem',
+          'position' => $idx + 1,
+          'item' => $offerSchema,
+      ];
   }
 
   $schemaProjects = [];
@@ -499,40 +557,25 @@
 
           <div class="top-offers-viewport" id="topOffersViewport">
             <div class="top-offers-track" id="topOffersTrack">
-              @php
-                $promoSlides = [];
-                if (isset($promotionList) && $promotionList->count() > 0) {
-                    foreach ($promotionList as $promo) {
-                        $mediaUrl = $promo->getFirstMediaUrl('promotion_image');
-                        $promoSlides[] = [
-                            'name' => $promo->name,
-                            'image' => $mediaUrl ?: null,
-                        ];
-                    }
-                }
-
-                $fallbackPromoImages = [
-                    'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
-                ];
-
-                while (count($promoSlides) < 4) {
-                    $idx = count($promoSlides);
-                    $promoSlides[] = [
-                        'name' => 'Special CCTV Promotion ' . ($idx + 1),
-                        'image' => $fallbackPromoImages[$idx % count($fallbackPromoImages)],
-                    ];
-                }
-              @endphp
-
               @foreach($promoSlides as $idx => $slide)
                 @php
-                  $slideImg = $slide['image'] ?: ($fallbackPromoImages[$idx % count($fallbackPromoImages)]);
+                  $slideAlt = $isId
+                      ? $slide['name'] . ' - ' . $slide['description'] . ' | Promo Paket CCTV Murah Bali'
+                      : $slide['name'] . ' - ' . $slide['description'] . ' | Affordable CCTV Promo Bali';
+                  $slideTitle = $isId
+                      ? $slide['name'] . ' - Promo Pasang CCTV Murah Bali'
+                      : $slide['name'] . ' - Bali CCTV Security Promo';
                 @endphp
-                <div class="offer-card offer-card-image" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $slide['name'] }}">
-                  <img src="{{ $slideImg }}" alt="{{ $slide['name'] }} - Promo Paket CCTV Murah & Security System Bali" title="{{ $slide['name'] }} - Promo CCTV Murah Bali" class="offer-full-img" loading="lazy" decoding="async">
+                <div class="offer-card offer-card-image" role="button" tabindex="0" aria-label="{{ $slideTitle }}" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $slide['name'] }}">
+                  <figure class="m-0 h-100">
+                    <img src="{{ $slide['image'] }}" alt="{{ $slideAlt }}" title="{{ $slideTitle }}" width="900" height="675" class="offer-full-img" loading="lazy" decoding="async">
+                    <figcaption class="visually-hidden">
+                      {{ $slide['name'] }} — {{ $slide['description'] }}
+                      @if(!empty($slide['price']))
+                        ({{ $isId ? 'Mulai Rp ' : 'From IDR ' }}{{ number_format((float) $slide['price'], 0, ',', '.') }})
+                      @endif
+                    </figcaption>
+                  </figure>
                 </div>
               @endforeach
             </div>
@@ -544,8 +587,17 @@
         </div>
 
         <!-- Row 2: Full-Width Bottom Promo Banner (Full Image, No Text) -->
-        <div class="offer-wide-banner-clean mt-4" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $isId ? 'Promo Banner Spesial' : 'Special Banner Promo' }}">
-          <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80" alt="Promo Spesial Paket Pasang CCTV Murah & Security System Bali - RV CCTV Technology" title="Promo Paket CCTV Murah & Security System di Bali" class="offer-wide-full-img" loading="lazy" decoding="async">
+        @php
+          $wideBannerName = $isId ? 'Promo Spesial Jasa Pasang CCTV Murah Bali' : 'Special Affordable CCTV Installation Banner Promo Bali';
+          $wideBannerAlt = $isId
+              ? 'Promo Spesial Jasa Pasang Paket CCTV Murah & Sistem Security Bergaransi Resmi di Bali - RV CCTV Technology'
+              : 'Special Ready-to-Install Affordable CCTV & Official Warranty Security System Installation Promo in Bali - RV CCTV Technology';
+        @endphp
+        <div class="offer-wide-banner-clean mt-4" role="button" tabindex="0" aria-label="{{ $wideBannerName }}" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $wideBannerName }}">
+          <figure class="m-0">
+            <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80" alt="{{ $wideBannerAlt }}" title="{{ $wideBannerName }}" width="1400" height="400" class="offer-wide-full-img" loading="lazy" decoding="async">
+            <figcaption class="visually-hidden">{{ $wideBannerAlt }}</figcaption>
+          </figure>
         </div>
 
       </div>

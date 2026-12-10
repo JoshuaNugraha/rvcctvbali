@@ -1475,9 +1475,10 @@ div.modal-dialog {
 
   .shell-actions {
     width: 100%;
+    flex-wrap: wrap;
   }
 
-  .btn {
+  .shell-actions .btn {
     flex: 1;
   }
 }
@@ -1714,4 +1715,143 @@ body.sidebar-minimized .sidebar-nav-parent:hover::after {
 
 body.sidebar-minimized .sidebar-submenu {
   display: none !important;
+}
+
+/* ========================================================
+   COMPREHENSIVE ADMIN MOBILE & TABLET RESPONSIVE FIXES
+   Placed after minimized sidebar & DataTables rules so
+   cascade overrides apply reliably on narrow viewports.
+   ======================================================== */
+@media (max-width: 1024px) {
+  /* Ensure minimized desktop state never breaks mobile drawer parent menus */
+  body.sidebar-minimized .sidebar-nav-parent,
+  html.sidebar-minimized body .sidebar-nav-parent {
+    width: 100% !important;
+    height: auto !important;
+    padding: 0.65rem 0.95rem !important;
+    justify-content: space-between !important;
+  }
+
+  body.sidebar-minimized .sidebar-nav-parent span,
+  html.sidebar-minimized body .sidebar-nav-parent span,
+  body.sidebar-minimized .sidebar-nav-parent-chevron,
+  html.sidebar-minimized body .sidebar-nav-parent-chevron {
+    display: inline-block !important;
+  }
+
+  body.sidebar-minimized .sidebar-nav-parent-content,
+  html.sidebar-minimized body .sidebar-nav-parent-content {
+    gap: 0.75rem !important;
+    justify-content: flex-start !important;
+  }
+
+  body.sidebar-minimized .sidebar-nav-parent::before,
+  body.sidebar-minimized .sidebar-nav-parent::after,
+  body.sidebar-minimized .sidebar-nav-link::before,
+  body.sidebar-minimized .sidebar-nav-link::after {
+    display: none !important;
+  }
+
+  body.sidebar-minimized .sidebar-submenu.open,
+  html.sidebar-minimized body .sidebar-submenu.open {
+    display: flex !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .app-topbar {
+    padding: 0.65rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .brand-name {
+    font-size: 0.95rem;
+  }
+
+  .app-frame {
+    padding: 0 0.5rem;
+  }
+
+  .app-content-shell {
+    border-radius: 16px 16px 0 0;
+    padding: 1rem 0.9rem 2rem;
+  }
+
+  .content-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+
+  .content-card-body {
+    padding: 1rem;
+  }
+
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-table th,
+  table.table th,
+  .data-table td,
+  table.table td {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  .dataTables_wrapper .dataTables_length,
+  .dataTables_wrapper .dataTables_filter {
+    text-align: left !important;
+    width: 100%;
+    margin-bottom: 0.5rem;
+  }
+
+  .dataTables_wrapper .dataTables_filter label {
+    width: 100%;
+    display: block;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-top: 0.25rem;
+  }
+
+  .dataTables_wrapper .dataTables_info {
+    text-align: center;
+    padding-bottom: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .dataTables_wrapper .dataTables_paginate .pagination {
+    justify-content: center !important;
+    flex-wrap: wrap;
+    gap: 0.2rem;
+  }
+
+  .form-control,
+  .form-select {
+    font-size: 16px;
+  }
+
+  .tox-tinymce {
+    max-width: 100% !important;
+  }
+
+  .toast-container {
+    left: 1rem;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 479.98px) {
+  .brand-badge {
+    display: none;
+  }
+
+  .welcome-title {
+    font-size: 1.25rem;
+  }
 }

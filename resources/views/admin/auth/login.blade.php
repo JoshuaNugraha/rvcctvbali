@@ -16,10 +16,11 @@
     <style>
         .login-wrapper {
             min-height: 100vh;
+            min-height: 100dvh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 2rem 1rem;
+            padding: 1.5rem 1rem;
             background: linear-gradient(145deg, var(--burgundy-darkest) 0%, var(--burgundy-900) 40%, var(--burgundy-850) 100%);
         }
         .login-card {
@@ -109,6 +110,21 @@
             font-size: 0.8rem;
             border: 1px dashed var(--card-border);
             color: var(--text-muted);
+        }
+        @media (max-width: 575.98px) {
+            .login-card {
+                padding: 1.75rem 1.35rem;
+                border-radius: 16px;
+            }
+            .login-brand {
+                margin-bottom: 1.5rem;
+            }
+            .login-title {
+                font-size: 1.25rem;
+            }
+            .form-floating-custom input {
+                font-size: 16px;
+            }
         }
     </style>
 </head>

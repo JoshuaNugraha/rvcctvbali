@@ -141,7 +141,7 @@ class DemoDataSeeder extends Seeder
         ];
 
         foreach ($promotionsData as $promo) {
-            Promotion::firstOrCreate(
+            Promotion::updateOrCreate(
                 ['slug' => $promo['slug']],
                 $promo
             );
