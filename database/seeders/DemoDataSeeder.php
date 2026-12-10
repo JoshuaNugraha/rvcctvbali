@@ -55,6 +55,7 @@ class DemoDataSeeder extends Seeder
 
         $channelFour = Channel::where('total_channels', 4)->first();
         $channelEight = Channel::where('total_channels', 8)->first();
+        $channelSixteen = Channel::where('total_channels', 16)->first();
 
         // Packages
         $packagesData = [
@@ -107,6 +108,57 @@ class DemoDataSeeder extends Seeder
                 'service' => 'Free Installation & Online Setup',
                 'description_eng' => 'Cost-effective 1080P HD security setup designed for small shops and residential houses in Denpasar & Badung.',
                 'description_ina' => 'Paket keamanan 1080P HD hemat biaya untuk toko kecil dan rumah tinggal di Denpasar & Badung.',
+                'user_id' => $adminId,
+            ],
+            [
+                'sequence' => 4,
+                'name' => 'Dahua 16-Camera Analog CCTV Package',
+                'slug' => 'dahua-16-camera-analog-cctv-package',
+                'channel_id' => $channelSixteen?->id,
+                'brands' => ['Dahua'],
+                'price' => 12600000,
+                'cameras' => '16 Units (Outdoor / Indoor)',
+                'recorder_unit' => '16-Channel DVR',
+                'storage' => '2TB Surveillance Hard Drive',
+                'power_connectors' => 'Adapter/PSU + BNC + DC Jacks',
+                'cable' => 'Free 160 Meters (10M / Camera)',
+                'service' => 'Free Installation & Online Setup',
+                'description_eng' => 'Complete Dahua 16-channel analog CCTV package for villas, hotels, shops, offices, and warehouses across Bali including free installation and mobile remote viewing setup.',
+                'description_ina' => 'Paket lengkap CCTV Analog Dahua 16 channel siap pasang untuk vila, hotel, toko, kantor, dan gudang di seluruh Bali termasuk gratis instalasi dan setting pantau HP.',
+                'user_id' => $adminId,
+            ],
+            [
+                'sequence' => 5,
+                'name' => 'Hikvision 16-Camera Analog CCTV Package',
+                'slug' => 'hikvision-16-camera-analog-cctv-package',
+                'channel_id' => $channelSixteen?->id,
+                'brands' => ['Hikvision'],
+                'price' => 17950000,
+                'cameras' => '16 Units (Outdoor / Indoor)',
+                'recorder_unit' => '16-Channel DVR',
+                'storage' => '2TB Surveillance Hard Drive',
+                'power_connectors' => 'Adapter/PSU + BNC + DC Jacks',
+                'cable' => 'Free 160 Meters (10M / Camera)',
+                'service' => 'Free Installation & Online Setup',
+                'description_eng' => 'Official-warranty Hikvision 16-channel analog CCTV security package for large properties, resorts, offices, and warehouses in Bali with full installation and smartphone monitoring.',
+                'description_ina' => 'Paket CCTV Analog Hikvision 16 channel bergaransi resmi untuk properti besar, resor, kantor, dan gudang di Bali lengkap dengan instalasi rapi dan pantau via smartphone.',
+                'user_id' => $adminId,
+            ],
+            [
+                'sequence' => 6,
+                'name' => 'HiLook 16-Camera Analog CCTV Package',
+                'slug' => 'hilook-16-camera-analog-cctv-package',
+                'channel_id' => $channelSixteen?->id,
+                'brands' => ['HiLook'],
+                'price' => 12500000,
+                'cameras' => '16 Units (Outdoor / Indoor)',
+                'recorder_unit' => '16-Channel DVR',
+                'storage' => '2TB Surveillance Hard Drive',
+                'power_connectors' => 'Adapter/PSU + BNC + DC Jacks',
+                'cable' => 'Free 160 Meters (10M / Camera)',
+                'service' => 'Free Installation & Online Setup',
+                'description_eng' => 'Economical HiLook 16-channel analog CCTV package for commercial buildings, shops, offices, and warehouses in Bali including 160m cable, installation, and online mobile setup.',
+                'description_ina' => 'Paket hemat CCTV Analog HiLook 16 channel untuk ruko, toko, kantor, dan gudang di Bali termasuk gratis kabel 160 meter, pemasangan rapi, dan setting online HP.',
                 'user_id' => $adminId,
             ],
         ];
