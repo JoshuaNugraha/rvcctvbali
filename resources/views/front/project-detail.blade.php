@@ -22,7 +22,8 @@
   $enUrl = route('projects.show', ['pastProject' => $project->slug, 'lang' => 'en']);
   $canonicalUrl = $isId ? $idUrl : $enUrl;
   $homeUrl = $isId ? $baseUrl : route('home', ['lang' => 'en']);
-  $projectMediaUrl = $project->getFirstMediaUrl('project_image') ?: asset('logo.png');
+  $rawProjectMediaUrl = $project->getFirstMediaUrl('project_image');
+  $projectMediaUrl = $rawProjectMediaUrl ? url($rawProjectMediaUrl) : asset('logo.png');
   $locationLabel = $project->sub_title ?: 'Bali, Indonesia';
 
   $projectDescHtml = $isId

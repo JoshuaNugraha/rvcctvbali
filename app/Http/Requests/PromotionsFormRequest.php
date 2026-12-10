@@ -28,7 +28,7 @@ class PromotionsFormRequest extends FormRequest
             'description_eng' => ['nullable', 'string'],
             'description_ina' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0'],
-            'picture' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,svg', 'max:2048'],
+            'picture' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,svg', 'max:5120'],
         ];
     }
 }

@@ -144,9 +144,14 @@ test('authenticated user can view create and edit forms and manage channels and 
         'name' => 'Year-End Villa Promo',
         'sequence' => 2,
         'price' => 2350000,
+        'picture' => UploadedFile::fake()->image('updated-promo.webp', 800, 600),
         'description_eng' => '<p>Updated year-end CCTV installation offer</p>',
         'description_ina' => '<p>Promo akhir tahun instalasi CCTV</p>',
     ])->assertRedirect('/admin/promotions');
+    $createdPromotion->refresh();
+    expect($createdPromotion->getFirstMedia('promotion_image'))->not->toBeNull()
+        ->and($createdPromotion->getFirstMedia('promotion_image')->file_name)->toBe('updated-promo.webp')
+        ->and($createdPromotion->getFirstMediaUrl('promotion_image'))->toStartWith('/storage/');
     $this->assertDatabaseHas('promotions', [
         'id' => $createdPromotion->id,
         'name' => 'Year-End Villa Promo',

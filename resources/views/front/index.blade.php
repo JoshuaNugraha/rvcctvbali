@@ -213,7 +213,7 @@
           'description' => $promoSlide['description'],
           'image' => [
               '@type' => 'ImageObject',
-              'url' => $promoSlide['image'],
+              'url' => url($promoSlide['image']),
               'width' => 1024,
               'height' => 768,
               'caption' => $promoSlide['name'] . ' - RV CCTV Technology Bali',

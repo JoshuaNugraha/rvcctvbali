@@ -113,7 +113,7 @@
                             @error('picture')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
-                            <small class="text-muted" style="font-size: 0.75rem;">JPG, PNG, WEBP, SVG (Max 2MB).</small>
+                            <small class="text-muted" style="font-size: 0.75rem;">JPG, PNG, WEBP, SVG (Max 5MB).</small>
                         </div>
                     </div>
                 </div>
