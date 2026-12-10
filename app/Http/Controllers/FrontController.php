@@ -127,8 +127,31 @@ TXT;
         $baseUrl = rtrim(url('/'), '/');
         $enHomeUrl = route('home', ['lang' => 'en']);
 
+        $promoImages = [
+            [
+                'loc' => asset('images/promotions/promo-cctv-villa-bali-ip-camera.webp'),
+                'title' => 'Promo Vila Bali Diskon 15% Paket IP Camera 8CH & 16CH - RV CCTV Bali',
+            ],
+            [
+                'loc' => asset('images/promotions/promo-cctv-wireless-wifi-ezviz-bali.webp'),
+                'title' => 'Promo Starter Kit CCTV Wireless Wi-Fi 2 Kamera Rp 1,75 Juta - RV CCTV Bali',
+            ],
+            [
+                'loc' => asset('images/promotions/promo-cctv-colorvu-night-vision-bali.webp'),
+                'title' => 'Best Seller Bali Paket 4 Kamera CCTV ColorVu Full Color 24 Jam - RV CCTV Bali',
+            ],
+            [
+                'loc' => asset('images/promotions/promo-cctv-kantor-toko-gudang-bali.webp'),
+                'title' => 'Paket Bisnis CCTV Toko, Kantor & Gudang 8CH-16CH Bali - RV CCTV Bali',
+            ],
+            [
+                'loc' => asset('images/promotions/banner-promo-jasa-pasang-cctv-murah-bali.webp'),
+                'title' => 'Promo Spesial Jasa Pasang CCTV Murah & Bergaransi di Bali - RV CCTV Technology',
+            ],
+        ];
+
         $urlBlocks = [];
-        $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0');
+        $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0', $promoImages);
 
         $packages = Package::query()->select(['slug', 'updated_at'])->orderBy('sequence')->latest()->get();
         foreach ($packages as $package) {
@@ -151,7 +174,8 @@ TXT;
         $xml = <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 {$joinedBlocks}
 </urlset>
 XML;
@@ -161,13 +185,16 @@ XML;
 
     /**
      * Build reciprocal Indonesian (default) and English <url> entries for XML sitemap.
+     *
+     * @param  list<array{loc: string, title: string}>  $images
      */
     private function buildMultilingualUrlXml(
         string $idUrl,
         string $enUrl,
         string $lastMod,
         string $changeFreq,
-        string $priority
+        string $priority,
+        array $images = []
     ): string {
         $escapedIdUrl = htmlspecialchars($idUrl, ENT_XML1, 'UTF-8');
         $escapedEnUrl = htmlspecialchars($enUrl, ENT_XML1, 'UTF-8');
@@ -178,20 +205,33 @@ XML;
         <xhtml:link rel="alternate" hreflang="x-default" href="{$escapedIdUrl}"/>
 XML;
 
+        $imageXmlLines = [];
+        foreach ($images as $imageItem) {
+            $escapedLoc = htmlspecialchars($imageItem['loc'], ENT_XML1, 'UTF-8');
+            $escapedTitle = htmlspecialchars($imageItem['title'], ENT_XML1, 'UTF-8');
+            $imageXmlLines[] = <<<XML
+        <image:image>
+            <image:loc>{$escapedLoc}</image:loc>
+            <image:title>{$escapedTitle}</image:title>
+        </image:image>
+XML;
+        }
+        $imageBlock = $imageXmlLines !== [] ? "\n".implode("\n", $imageXmlLines) : '';
+
         return <<<XML
     <url>
         <loc>{$escapedIdUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
         <changefreq>{$changeFreq}</changefreq>
         <priority>{$priority}</priority>
-{$hreflangLinks}
+{$hreflangLinks}{$imageBlock}
     </url>
     <url>
         <loc>{$escapedEnUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
         <changefreq>{$changeFreq}</changefreq>
         <priority>{$priority}</priority>
-{$hreflangLinks}
+{$hreflangLinks}{$imageBlock}
     </url>
 XML;
     }

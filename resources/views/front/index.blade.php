@@ -128,38 +128,46 @@
 
   $fallbackPromoItems = [
       [
-          'name' => $isId ? 'Diskon Akhir Tahun Paket IP Camera CCTV Vila Bali' : 'Bali Villa Security Year-End Special Discount',
+          'name' => $isId ? 'Promo Vila Bali Diskon 15% Paket IP Camera 8CH & 16CH' : 'Bali Villa Promo 15% Off 8CH & 16CH IP Camera Package',
           'description' => $isId
-              ? 'Diskon 15% sistem IP Camera 8-channel dan 16-channel untuk vila di Badung & Gianyar Bali, termasuk survei lokasi gratis.'
-              : 'Get 15% discount on 8-channel and 16-channel IP Camera security systems for Bali villas in Badung and Gianyar with free site survey.',
+              ? 'Diskon 15% paket IP Camera 8CH & 16CH untuk vila di Bali mulai Rp 6,5 juta, gratis survei area Badung & Gianyar dan garansi resmi 2 tahun.'
+              : '15% discount on 8CH & 16CH IP Camera packages for Bali villas starting from IDR 6.5M, with free Badung & Gianyar site survey and 2-year official warranty.',
           'price' => 6500000,
-          'image' => 'https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=900&q=80',
+          'image' => asset('images/promotions/promo-cctv-villa-bali-ip-camera.webp'),
       ],
       [
-          'name' => $isId ? 'Promo Starter Kit CCTV Wireless Wi-Fi EZVIZ Bali' : 'Smart Wireless CCTV Starter Kit Promo Bali',
+          'name' => $isId ? 'Promo Starter Kit CCTV Wireless Wi-Fi 2 Kamera' : 'Smart Wireless Wi-Fi 2-Camera CCTV Starter Kit Promo',
           'description' => $isId
-              ? 'Paket 2 kamera CCTV wireless Wi-Fi EZVIZ dengan audio dua arah, deteksi manusia, dan pantau langsung dari HP.'
-              : 'EZVIZ 2-camera smart wireless Wi-Fi CCTV kit with two-way audio, human detection alerts, and mobile app monitoring.',
+              ? 'Starter kit CCTV wireless Wi-Fi 2 kamera dengan audio 2 arah, pantau via HP, dan deteksi manusia cuma Rp 1,75 juta.'
+              : 'Smart wireless Wi-Fi 2-camera CCTV starter kit with two-way audio, smartphone live view, and human detection for only IDR 1.75M.',
           'price' => 1750000,
-          'image' => 'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=80',
+          'image' => asset('images/promotions/promo-cctv-wireless-wifi-ezviz-bali.webp'),
       ],
       [
-          'name' => $isId ? 'Promo Paket CCTV ColorVu Full Color Malam Hari Bali' : 'Bali ColorVu Full-Color Night Vision CCTV Promo',
+          'name' => $isId ? 'Best Seller Bali Paket 4 Kamera CCTV ColorVu Full Color 24 Jam' : 'Bali Best Seller 4-Camera ColorVu 24/7 Full-Color Night Vision CCTV',
           'description' => $isId
-              ? 'Paket pasang CCTV ColorVu 24 jam berwarna jernih di malam hari untuk rumah, kafe, dan vila di Denpasar, Canggu & Ubud.'
-              : '24/7 full-color night vision ColorVu CCTV installation package for homes, cafes, and villas across Denpasar, Canggu & Ubud.',
+              ? 'Paket 4 kamera CCTV ColorVu full color 24 jam malam hari Rp 3,85 juta sudah termasuk DVR, HDD surveillance, dan pemasangan rapi di Bali.'
+              : '4-camera ColorVu 24/7 full-color night vision CCTV package at IDR 3.85M including DVR, surveillance HDD, and neat installation in Bali.',
           'price' => 3850000,
-          'image' => 'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=80',
+          'image' => asset('images/promotions/promo-cctv-colorvu-night-vision-bali.webp'),
       ],
       [
-          'name' => $isId ? 'Promo Paket CCTV Toko, Kantor & Gudang Bali' : 'Commercial Shop, Office & Warehouse CCTV Promo Bali',
+          'name' => $isId ? 'Paket Bisnis & Usaha CCTV Toko, Kantor & Gudang 8CH–16CH' : 'Business & Commercial Shop, Office & Warehouse 8CH–16CH CCTV Promo',
           'description' => $isId
-              ? 'Solusi paket CCTV 8 hingga 16 channel dengan NVR, HDD surveillance, dan instalasi kabel rapi bergaransi resmi di Bali.'
-              : '8 to 16 channel business CCTV surveillance package with NVR, surveillance HDD, neat conduit installation, and official Bali warranty.',
+              ? 'Paket CCTV bisnis untuk toko, kantor, dan gudang 8CH & 16CH Pro mulai Rp 7,45 juta dengan instalasi pipa konduit rapi di seluruh Bali.'
+              : 'Commercial 8CH & 16CH Pro CCTV surveillance package for shops, offices, and warehouses starting from IDR 7.45M with neat conduit installation across Bali.',
           'price' => 7450000,
-          'image' => 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+          'image' => asset('images/promotions/promo-cctv-kantor-toko-gudang-bali.webp'),
       ],
   ];
+
+  $wideBannerImageUrl = asset('images/promotions/banner-promo-jasa-pasang-cctv-murah-bali.webp');
+  $wideBannerName = $isId
+      ? 'Promo Spesial Pemesanan Website Pasang CCTV Murah & Bergaransi di Bali'
+      : 'Exclusive Website Order Promo for Affordable Official-Warranty CCTV Installation in Bali';
+  $wideBannerAlt = $isId
+      ? 'Promo Spesial Pemesanan Website Pasang CCTV Murah & Bergaransi di Bali (Hikvision, Dahua, HiLook, EZVIZ) - Gratis Survei & Setting HP - RV CCTV Technology Bali'
+      : 'Exclusive Website Order Promo for Affordable CCTV Installation in Bali (Hikvision, Dahua, HiLook, EZVIZ) - Free Site Survey & Mobile Setup - RV CCTV Technology Bali';
 
   $promoSlides = [];
   if (isset($promotionList) && $promotionList->count() > 0) {
@@ -191,7 +199,13 @@
           '@type' => 'Offer',
           'name' => $promoSlide['name'],
           'description' => $promoSlide['description'],
-          'image' => $promoSlide['image'],
+          'image' => [
+              '@type' => 'ImageObject',
+              'url' => $promoSlide['image'],
+              'width' => 1024,
+              'height' => 768,
+              'caption' => $promoSlide['name'] . ' - RV CCTV Technology Bali',
+          ],
           'priceCurrency' => 'IDR',
           'availability' => 'https://schema.org/InStock',
           'url' => $pageAnchorBase . '#promotions',
@@ -568,7 +582,7 @@
                 @endphp
                 <div class="offer-card offer-card-image" role="button" tabindex="0" aria-label="{{ $slideTitle }}" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $slide['name'] }}">
                   <figure class="m-0 h-100">
-                    <img src="{{ $slide['image'] }}" alt="{{ $slideAlt }}" title="{{ $slideTitle }}" width="900" height="675" class="offer-full-img" loading="lazy" decoding="async">
+                    <img src="{{ $slide['image'] }}" alt="{{ $slideAlt }}" title="{{ $slideTitle }}" width="1024" height="768" class="offer-full-img" loading="lazy" decoding="async">
                     <figcaption class="visually-hidden">
                       {{ $slide['name'] }} — {{ $slide['description'] }}
                       @if(!empty($slide['price']))
@@ -587,15 +601,9 @@
         </div>
 
         <!-- Row 2: Full-Width Bottom Promo Banner (Full Image, No Text) -->
-        @php
-          $wideBannerName = $isId ? 'Promo Spesial Jasa Pasang CCTV Murah Bali' : 'Special Affordable CCTV Installation Banner Promo Bali';
-          $wideBannerAlt = $isId
-              ? 'Promo Spesial Jasa Pasang Paket CCTV Murah & Sistem Security Bergaransi Resmi di Bali - RV CCTV Technology'
-              : 'Special Ready-to-Install Affordable CCTV & Official Warranty Security System Installation Promo in Bali - RV CCTV Technology';
-        @endphp
         <div class="offer-wide-banner-clean mt-4" role="button" tabindex="0" aria-label="{{ $wideBannerName }}" data-bs-toggle="modal" data-bs-target="#waOrderModal" data-pkg-name="{{ $wideBannerName }}">
           <figure class="m-0">
-            <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1400&q=80" alt="{{ $wideBannerAlt }}" title="{{ $wideBannerName }}" width="1400" height="400" class="offer-wide-full-img" loading="lazy" decoding="async">
+            <img src="{{ $wideBannerImageUrl }}" alt="{{ $wideBannerAlt }}" title="{{ $wideBannerName }}" width="1024" height="396" class="offer-wide-full-img" loading="lazy" decoding="async">
             <figcaption class="visually-hidden">{{ $wideBannerAlt }}</figcaption>
           </figure>
         </div>

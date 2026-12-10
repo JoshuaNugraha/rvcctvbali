@@ -122,29 +122,62 @@ class DemoDataSeeder extends Seeder
         $promotionsData = [
             [
                 'sequence' => 1,
-                'name' => 'Bali Villa Security Year-End Special Discount',
+                'name' => 'Promo Vila Bali Diskon 15% Paket IP Camera 8CH & 16CH',
                 'slug' => 'bali-villa-security-year-end-special-discount',
-                'description_eng' => 'Get 15% discount on all 8-channel and 16-channel IP Camera systems including free site survey across Badung and Gianyar.',
-                'description_ina' => 'Dapatkan diskon 15% untuk semua sistem IP Camera 8-channel dan 16-channel termasuk survei lokasi gratis di Badung dan Gianyar.',
+                'description_eng' => 'Get 15% discount on 8-channel and 16-channel IP Camera security packages for Bali villas starting from Rp 6.5M, including free site survey in Badung & Gianyar and 2-year official warranty.',
+                'description_ina' => 'Diskon 15% paket IP Camera 8CH & 16CH untuk vila di Bali mulai Rp 6,5 juta, termasuk gratis survei area Badung & Gianyar dan garansi resmi 2 tahun.',
                 'price' => 6500000,
+                'image' => 'images/promotions/promo-cctv-villa-bali-ip-camera.webp',
                 'user_id' => $adminId,
             ],
             [
                 'sequence' => 2,
-                'name' => 'Smart Wireless CCTV Starter Kit Promo',
+                'name' => 'Promo Starter Kit CCTV Wireless Wi-Fi 2 Kamera',
                 'slug' => 'smart-wireless-cctv-starter-kit-promo',
-                'description_eng' => 'EZVIZ 2-camera wireless Wi-Fi setup with two-way audio, human detection alert, and cloud backup trial.',
-                'description_ina' => 'Paket 2 kamera wireless Wi-Fi EZVIZ dengan audio dua arah, deteksi manusia, dan uji coba cloud backup.',
+                'description_eng' => 'Smart wireless Wi-Fi CCTV starter kit with 2 cameras, two-way audio, human detection alerts, and mobile remote monitoring for only Rp 1.75M.',
+                'description_ina' => 'Starter kit CCTV wireless Wi-Fi 2 kamera dengan audio 2 arah, deteksi manusia, dan pantau langsung via HP hanya Rp 1,75 juta.',
                 'price' => 1750000,
+                'image' => 'images/promotions/promo-cctv-wireless-wifi-ezviz-bali.webp',
+                'user_id' => $adminId,
+            ],
+            [
+                'sequence' => 3,
+                'name' => 'Best Seller Bali Paket 4 Kamera CCTV ColorVu Full Color 24 Jam',
+                'slug' => 'promo-paket-cctv-colorvu-full-color-malam-bali',
+                'description_eng' => 'Best-selling 4-camera ColorVu full-color 24-hour night vision CCTV package in Bali at Rp 3.85M including DVR, surveillance HDD, and neat installation.',
+                'description_ina' => 'Best seller Bali paket 4 kamera CCTV ColorVu full color 24 jam malam hari Rp 3,85 juta sudah termasuk DVR, HDD surveillance, dan pasang rapi.',
+                'price' => 3850000,
+                'image' => 'images/promotions/promo-cctv-colorvu-night-vision-bali.webp',
+                'user_id' => $adminId,
+            ],
+            [
+                'sequence' => 4,
+                'name' => 'Paket Bisnis & Usaha CCTV Toko, Kantor & Gudang 8CH–16CH',
+                'slug' => 'promo-paket-cctv-toko-kantor-gudang-bali',
+                'description_eng' => 'Commercial 8CH and 16CH Pro CCTV surveillance package for shops, offices, and warehouses in Bali starting from Rp 7.45M with neat conduit installation.',
+                'description_ina' => 'Paket bisnis & usaha CCTV toko, kantor, dan gudang 8CH & 16CH Pro mulai Rp 7,45 juta dengan instalasi pipa konduit rapi di seluruh Bali.',
+                'price' => 7450000,
+                'image' => 'images/promotions/promo-cctv-kantor-toko-gudang-bali.webp',
                 'user_id' => $adminId,
             ],
         ];
 
         foreach ($promotionsData as $promo) {
-            Promotion::updateOrCreate(
+            $imageRelPath = $promo['image'];
+            unset($promo['image']);
+
+            $promotionRecord = Promotion::updateOrCreate(
                 ['slug' => $promo['slug']],
                 $promo
             );
+
+            $imageFullPath = public_path($imageRelPath);
+            if (! app()->runningUnitTests() && ! $promotionRecord->hasMedia('promotion_image') && is_file($imageFullPath)) {
+                $promotionRecord->addMedia($imageFullPath)
+                    ->preservingOriginal()
+                    ->usingFileName(basename($imageFullPath))
+                    ->toMediaCollection('promotion_image');
+            }
         }
 
         // Past Projects

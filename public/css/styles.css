@@ -1419,7 +1419,9 @@ body {
 
 .offer-card-image {
   flex: 0 0 calc((100% - 2.5rem) / 3);
-  min-height: 380px;
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  height: auto;
   position: relative;
   overflow: hidden;
   border-radius: 16px;
@@ -1473,8 +1475,9 @@ body {
 .offer-wide-full-img {
   width: 100%;
   height: auto;
-  min-height: 220px;
-  max-height: 400px;
+  aspect-ratio: 1024 / 396;
+  min-height: 0;
+  max-height: none;
   object-fit: cover;
   display: block;
   border-radius: 18px;
@@ -1597,7 +1600,9 @@ body {
   .offer-card,
   .offer-card-image {
     flex: 0 0 calc((100% - 1.25rem) / 2);
-    min-height: 320px;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    height: auto;
   }
 
   .offer-nav-arrow {
@@ -1630,8 +1635,10 @@ body {
   .offer-card,
   .offer-card-image {
     flex: 0 0 100%;
-    min-height: 250px;
-    max-height: 330px;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+    max-height: none;
+    height: auto;
     border-radius: 14px;
   }
 
@@ -1642,8 +1649,8 @@ body {
   .offer-wide-banner-clean,
   .offer-wide-full-img {
     border-radius: 14px;
-    min-height: 170px;
-    max-height: 240px;
+    min-height: 0;
+    max-height: none;
   }
 
   .top-offers-title {

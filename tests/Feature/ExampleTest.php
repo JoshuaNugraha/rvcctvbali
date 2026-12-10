@@ -175,6 +175,9 @@ test('the sitemap xml endpoint includes home, packages, and projects with recipr
         ->assertSee("<loc>{$enHomeUrl}</loc>", false)
         ->assertSee("<loc>{$pkgUrl}</loc>", false)
         ->assertSee("<loc>{$projUrl}</loc>", false)
+        ->assertSee('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"', false)
+        ->assertSee('images/promotions/promo-cctv-villa-bali-ip-camera.webp', false)
+        ->assertSee('images/promotions/banner-promo-jasa-pasang-cctv-murah-bali.webp', false)
         ->assertDontSee('lang=id', false);
 
     $xml = simplexml_load_string($response->getContent());
@@ -206,7 +209,7 @@ test('the login page returns a successful response and has noindex robots tag', 
         ->assertSee('noindex, nofollow', false);
 });
 
-test('the promotions section renders contextual SEO markup, dimensions, and image structured data', function () {
+test('the promotions section renders local WebP assets, contextual SEO markup, dimensions, and ImageObject structured data', function () {
     Promotion::query()->create([
         'sequence' => 1,
         'name' => 'Promo CCTV Vila Canggu',
@@ -220,15 +223,20 @@ test('the promotions section renders contextual SEO markup, dimensions, and imag
     $idResponse->assertStatus(200)
         ->assertSee('Promo CCTV Vila Canggu')
         ->assertSee('Diskon 15% paket IP Camera 8 channel untuk vila di Canggu.')
-        ->assertSee('Promo Paket CCTV ColorVu Full Color Malam Hari Bali')
-        ->assertSee('width="900" height="675"', false)
-        ->assertSee('width="1400" height="400"', false)
+        ->assertSee('Best Seller Bali Paket 4 Kamera CCTV ColorVu Full Color 24 Jam')
+        ->assertSee('images/promotions/promo-cctv-villa-bali-ip-camera.webp', false)
+        ->assertSee('images/promotions/promo-cctv-wireless-wifi-ezviz-bali.webp', false)
+        ->assertSee('images/promotions/promo-cctv-colorvu-night-vision-bali.webp', false)
+        ->assertSee('images/promotions/promo-cctv-kantor-toko-gudang-bali.webp', false)
+        ->assertSee('images/promotions/banner-promo-jasa-pasang-cctv-murah-bali.webp', false)
+        ->assertSee('width="1024" height="768"', false)
+        ->assertSee('width="1024" height="396"', false)
         ->assertSee('<figcaption class="visually-hidden">', false)
-        ->assertSee('"image":"https://images.unsplash.com/', false);
+        ->assertSee('"@type":"ImageObject"', false);
 
     $enResponse = $this->get('/?lang=en');
     $enResponse->assertStatus(200)
         ->assertSee('15% off 8-channel IP Camera package for villas in Canggu.')
-        ->assertSee('Bali ColorVu Full-Color Night Vision CCTV Promo')
-        ->assertSee('Special Affordable CCTV Installation Banner Promo Bali');
+        ->assertSee('Bali Best Seller 4-Camera ColorVu 24/7 Full-Color Night Vision CCTV')
+        ->assertSee('Exclusive Website Order Promo for Affordable Official-Warranty CCTV Installation in Bali');
 });
