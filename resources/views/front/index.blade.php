@@ -38,7 +38,19 @@
   $enUrl = route('home', ['lang' => 'en']);
   $canonicalUrl = $isId ? $idUrl : $enUrl;
   $pageAnchorBase = $isId ? $baseUrl . '/' : $enUrl;
-  $ogImageUrl = asset('logo.png');
+  $logoUrl = asset('logo.png');
+  $heroVideoUrl = asset('video/jasa-pasang-cctv-murah-bali-rv-cctv.mp4');
+  $heroPosterUrl = asset('images/hero-pasang-cctv-murah-bali-poster.webp');
+  $heroVideoTitle = $isId
+      ? 'Video Promo Jasa Pasang & Paket CCTV Murah Bergaransi di Bali - RV CCTV Technology'
+      : 'Affordable Ready-to-Install CCTV Packages & Security Systems in Bali - RV CCTV Technology Video';
+  $heroVideoDescription = $isId
+      ? 'Video profil RV CCTV Technology Bali: instalasi kamera CCTV vila & rumah oleh teknisi lokal profesional, pemantauan ColorVu online 24/7 lewat HP, paket pasang CCTV murah mulai Rp 2 jutaan, gratis survei area Bali, dan garansi resmi 2 tahun.'
+      : 'RV CCTV Technology Bali commercial video: professional local villa and home CCTV camera installation, 24/7 online smartphone ColorVu monitoring, ready-to-install packages starting from Rp 2M, free Bali site survey, and 2-year official warranty.';
+  $heroPosterAlt = $isId
+      ? 'RV CCTV Technology Bali - Pasang CCTV Murah & Bergaransi Resmi 2 Tahun, Paket Mulai Rp 2 Jutaan, Gratis Survei Bali'
+      : 'RV CCTV Technology Bali - Affordable Official 2-Year Warranty CCTV Installation Starting from Rp 2M with Free Bali Site Survey';
+  $ogImageUrl = $heroPosterUrl;
 
   $faqItems = $isId
       ? [
@@ -269,7 +281,7 @@
               'alternateName' => 'RV CCTV Bali - Paket CCTV Murah & Security System',
               'description' => $seoDescription,
               'url' => $baseUrl,
-              'logo' => $ogImageUrl,
+              'logo' => $logoUrl,
               'image' => $ogImageUrl,
               'telephone' => $displayPhone,
               'priceRange' => 'Rp',
@@ -352,6 +364,21 @@
               'itemListElement' => $schemaProjects,
           ],
           [
+              '@type' => 'VideoObject',
+              '@id' => $baseUrl . '/#hero-video',
+              'name' => $heroVideoTitle,
+              'description' => $heroVideoDescription,
+              'thumbnailUrl' => [$heroPosterUrl],
+              'contentUrl' => $heroVideoUrl,
+              'embedUrl' => $canonicalUrl . '#home',
+              'uploadDate' => '2026-12-10T15:00:00+08:00',
+              'duration' => 'PT10S',
+              'inLanguage' => $isId ? 'id-ID' : 'en-US',
+              'publisher' => [
+                  '@id' => $baseUrl . '/#organization',
+              ],
+          ],
+          [
               '@type' => 'FAQPage',
               '@id' => $baseUrl . '/#faq',
               'mainEntity' => $schemaFaqEntities,
@@ -393,6 +420,13 @@
   <meta property="og:description" content="{{ $seoDescription }}">
   <meta property="og:url" content="{{ $canonicalUrl }}">
   <meta property="og:image" content="{{ $ogImageUrl }}">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="720">
+  <meta property="og:image:alt" content="{{ $heroPosterAlt }}">
+  <meta property="og:video" content="{{ $heroVideoUrl }}">
+  <meta property="og:video:type" content="video/mp4">
+  <meta property="og:video:width" content="1280">
+  <meta property="og:video:height" content="720">
   <meta property="og:locale" content="{{ $isId ? 'id_ID' : 'en_US' }}">
   <meta property="og:locale:alternate" content="{{ $isId ? 'en_US' : 'id_ID' }}">
 
@@ -401,6 +435,10 @@
   <meta name="twitter:title" content="{{ $seoTitle }}">
   <meta name="twitter:description" content="{{ $seoDescription }}">
   <meta name="twitter:image" content="{{ $ogImageUrl }}">
+  <meta name="twitter:image:alt" content="{{ $heroPosterAlt }}">
+
+  <!-- Preload Hero Poster for Fast LCP -->
+  <link rel="preload" as="image" href="{{ $heroPosterUrl }}" fetchpriority="high">
 
   <!-- Favicon -->
   <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
@@ -511,12 +549,28 @@
   <main>
 
     <!-- ======================================================================
-         2. FULL-WIDTH ANIMATED VIDEO HERO SECTION (8 SECONDS, NO TEXT/BUTTONS)
+         2. FULL-WIDTH ANIMATED VIDEO HERO SECTION (10 SECONDS, SEO-OPTIMIZED)
          ====================================================================== -->
-    <section id="home" class="hero-video-section" aria-label="{{ $isId ? 'Video Utama Paket CCTV Murah & Security System Bali' : 'Hero Video Affordable CCTV Packages & Security Systems in Bali' }}">
-      <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" title="RV CCTV Bali - Paket CCTV Murah & Security System">
-        <source src="{{ asset('hero-cctv.mp4') }}" type="video/mp4">
-      </video>
+    <section id="home" class="hero-video-section" aria-label="{{ $heroVideoTitle }}">
+      <figure class="m-0">
+        <video
+          class="hero-bg-video"
+          width="1280"
+          height="720"
+          poster="{{ $heroPosterUrl }}"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label="{{ $heroVideoTitle }}"
+          title="{{ $heroVideoTitle }}"
+        >
+          <source src="{{ $heroVideoUrl }}" type="video/mp4">
+          <img src="{{ $heroPosterUrl }}" alt="{{ $heroPosterAlt }}" width="1280" height="720" class="w-100 h-auto d-block">
+        </video>
+        <figcaption class="visually-hidden">{{ $heroVideoDescription }}</figcaption>
+      </figure>
     </section>
 
     <!-- ======================================================================

@@ -178,6 +178,9 @@ test('the sitemap xml endpoint includes home, packages, and projects with recipr
         ->assertSee('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"', false)
         ->assertSee('images/promotions/promo-cctv-villa-bali-ip-camera.webp', false)
         ->assertSee('images/promotions/banner-promo-jasa-pasang-cctv-murah-bali.webp', false)
+        ->assertSee('xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"', false)
+        ->assertSee('video/jasa-pasang-cctv-murah-bali-rv-cctv.mp4', false)
+        ->assertSee('images/hero-pasang-cctv-murah-bali-poster.webp', false)
         ->assertDontSee('lang=id', false);
 
     $xml = simplexml_load_string($response->getContent());
@@ -232,7 +235,11 @@ test('the promotions section renders local WebP assets, contextual SEO markup, d
         ->assertSee('width="1024" height="768"', false)
         ->assertSee('width="1024" height="396"', false)
         ->assertSee('<figcaption class="visually-hidden">', false)
-        ->assertSee('"@type":"ImageObject"', false);
+        ->assertSee('"@type":"ImageObject"', false)
+        ->assertSee('"@type":"VideoObject"', false)
+        ->assertSee('video/jasa-pasang-cctv-murah-bali-rv-cctv.mp4', false)
+        ->assertSee('images/hero-pasang-cctv-murah-bali-poster.webp', false)
+        ->assertSee('property="og:video"', false);
 
     $enResponse = $this->get('/?lang=en');
     $enResponse->assertStatus(200)

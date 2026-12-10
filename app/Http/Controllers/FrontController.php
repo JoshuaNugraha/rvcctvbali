@@ -129,6 +129,10 @@ TXT;
 
         $promoImages = [
             [
+                'loc' => asset('images/hero-pasang-cctv-murah-bali-poster.webp'),
+                'title' => 'RV CCTV Technology Bali - Pasang CCTV Murah & Bergaransi Resmi 2 Tahun',
+            ],
+            [
                 'loc' => asset('images/promotions/promo-cctv-villa-bali-ip-camera.webp'),
                 'title' => 'Promo Vila Bali Diskon 15% Paket IP Camera 8CH & 16CH - RV CCTV Bali',
             ],
@@ -150,8 +154,16 @@ TXT;
             ],
         ];
 
+        $heroVideoMeta = [
+            'thumbnail_loc' => asset('images/hero-pasang-cctv-murah-bali-poster.webp'),
+            'title' => 'Jasa Pasang & Paket CCTV Murah Bergaransi di Bali - RV CCTV Technology',
+            'description' => 'Video profil layanan pasang CCTV vila, rumah, dan bisnis di Bali mulai Rp 2 jutaan dengan survei gratis, pemantauan HP 24/7, dan garansi resmi 2 tahun.',
+            'content_loc' => asset('video/jasa-pasang-cctv-murah-bali-rv-cctv.mp4'),
+            'duration' => 10,
+        ];
+
         $urlBlocks = [];
-        $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0', $promoImages);
+        $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0', $promoImages, $heroVideoMeta);
 
         $packages = Package::query()->select(['slug', 'updated_at'])->orderBy('sequence')->latest()->get();
         foreach ($packages as $package) {
@@ -175,7 +187,8 @@ TXT;
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml"
-        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 {$joinedBlocks}
 </urlset>
 XML;
@@ -187,6 +200,7 @@ XML;
      * Build reciprocal Indonesian (default) and English <url> entries for XML sitemap.
      *
      * @param  list<array{loc: string, title: string}>  $images
+     * @param  ?array{thumbnail_loc: string, title: string, description: string, content_loc: string, duration: int}  $video
      */
     private function buildMultilingualUrlXml(
         string $idUrl,
@@ -194,7 +208,8 @@ XML;
         string $lastMod,
         string $changeFreq,
         string $priority,
-        array $images = []
+        array $images = [],
+        ?array $video = null
     ): string {
         $escapedIdUrl = htmlspecialchars($idUrl, ENT_XML1, 'UTF-8');
         $escapedEnUrl = htmlspecialchars($enUrl, ENT_XML1, 'UTF-8');
@@ -218,20 +233,38 @@ XML;
         }
         $imageBlock = $imageXmlLines !== [] ? "\n".implode("\n", $imageXmlLines) : '';
 
+        $videoBlock = '';
+        if ($video !== null) {
+            $escapedThumb = htmlspecialchars($video['thumbnail_loc'], ENT_XML1, 'UTF-8');
+            $escapedVideoTitle = htmlspecialchars($video['title'], ENT_XML1, 'UTF-8');
+            $escapedVideoDesc = htmlspecialchars($video['description'], ENT_XML1, 'UTF-8');
+            $escapedContentLoc = htmlspecialchars($video['content_loc'], ENT_XML1, 'UTF-8');
+            $durationSeconds = (int) $video['duration'];
+            $videoBlock = "\n".<<<XML
+        <video:video>
+            <video:thumbnail_loc>{$escapedThumb}</video:thumbnail_loc>
+            <video:title>{$escapedVideoTitle}</video:title>
+            <video:description>{$escapedVideoDesc}</video:description>
+            <video:content_loc>{$escapedContentLoc}</video:content_loc>
+            <video:duration>{$durationSeconds}</video:duration>
+        </video:video>
+XML;
+        }
+
         return <<<XML
     <url>
         <loc>{$escapedIdUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
         <changefreq>{$changeFreq}</changefreq>
         <priority>{$priority}</priority>
-{$hreflangLinks}{$imageBlock}
+{$hreflangLinks}{$imageBlock}{$videoBlock}
     </url>
     <url>
         <loc>{$escapedEnUrl}</loc>
         <lastmod>{$lastMod}</lastmod>
         <changefreq>{$changeFreq}</changefreq>
         <priority>{$priority}</priority>
-{$hreflangLinks}{$imageBlock}
+{$hreflangLinks}{$imageBlock}{$videoBlock}
     </url>
 XML;
     }
