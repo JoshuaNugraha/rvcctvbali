@@ -1,5 +1,5 @@
 @php
-  $isId = ($currentLang ?? 'en') === 'id';
+  $isId = ($currentLang ?? 'id') === 'id';
 
   $addressContent = (array) ($addressSetting?->content ?? []);
   $formattedAddress = implode(', ', array_filter([
@@ -34,11 +34,65 @@
       : 'Official distributor & affordable CCTV installation service in Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security camera packages with official warranty.';
   $seoKeywords = 'cctv, bali, murah, security, pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, jasa pasang cctv badung gianyar tabanan';
   $baseUrl = rtrim(url('/'), '/');
-  $enUrl = $baseUrl;
-  $idUrl = route('home', ['lang' => 'id']);
+  $idUrl = $baseUrl;
+  $enUrl = route('home', ['lang' => 'en']);
   $canonicalUrl = $isId ? $idUrl : $enUrl;
-  $pageAnchorBase = $isId ? $idUrl : $baseUrl . '/';
+  $pageAnchorBase = $isId ? $baseUrl . '/' : $enUrl;
   $ogImageUrl = asset('logo.png');
+
+  $faqItems = $isId
+      ? [
+          [
+              'q' => 'Berapa harga paket pasang CCTV di Bali?',
+              'a' => 'Harga paket CCTV siap pasang di RV CCTV Technology Bali mulai dari Rp 2 jutaan untuk paket 2 channel, hingga paket 4, 8, dan 16 channel untuk rumah, vila, toko, maupun kantor. Tersedia harga spesial untuk pemesanan melalui website.',
+          ],
+          [
+              'q' => 'Apakah harga paket CCTV sudah termasuk pemasangan, kabel, dan setting HP?',
+              'a' => 'Ya, seluruh paket CCTV siap pasang kami sudah mencakup kamera, unit DVR/NVR, hard disk penyimpanan, power supply & konektor, gratis kabel sesuai paket, jasa instalasi teknisi profesional, serta konfigurasi aplikasi pemantauan online di smartphone.',
+          ],
+          [
+              'q' => 'Area mana saja di Bali yang dilayani untuk survei dan pemasangan CCTV?',
+              'a' => 'Tim teknisi lokal kami melayani survei lokasi dan pemasangan CCTV di seluruh wilayah Bali, meliputi Denpasar, Badung (Kuta, Seminyak, Canggu, Kerobokan, Jimbaran, Nusa Dua, Uluwatu), Gianyar (Ubud, Sanur), Tabanan, hingga area sekitar lainnya.',
+          ],
+          [
+              'q' => 'Merk kamera CCTV apa saja yang tersedia dan bagaimana garansinya?',
+              'a' => 'Kami adalah distributor dan installer resmi untuk merk Hikvision, Dahua, HiLook, dan Ezviz. Seluruh unit 100% original dengan garansi resmi hingga 2 tahun serta layanan purnajual dan klaim garansi yang mudah di Bali.',
+          ],
+          [
+              'q' => 'Berapa lama proses pemasangan CCTV untuk rumah atau vila?',
+              'a' => 'Untuk paket 2 hingga 4 kamera umumnya selesai dalam 1 hari kerja (sekitar 3–5 jam). Untuk instalasi 8 hingga 16 channel atau properti vila/hotel bertingkat dengan jalur pipa konduit tertutup, biasanya memakan waktu 1–2 hari kerja.',
+          ],
+          [
+              'q' => 'Apakah bisa konsultasi dan survei lokasi gratis sebelum pasang CCTV?',
+              'a' => 'Tentu, Anda dapat menjadwalkan konsultasi gratis via WhatsApp maupun survei lokasi di area Bali untuk menentukan titik penempatan sudut kamera terbaik tanpa blind spot sesuai anggaran Anda.',
+          ],
+      ]
+      : [
+          [
+              'q' => 'How much does CCTV installation cost in Bali?',
+              'a' => 'Ready-to-install CCTV packages at RV CCTV Technology Bali start from Rp 2 million range for 2-channel packages up to 4, 8, and 16-channel systems for homes, villas, shops, and offices, with exclusive website order pricing.',
+          ],
+          [
+              'q' => 'Do the CCTV packages include installation, cables, and smartphone setup?',
+              'a' => 'Yes, our ready-to-install packages include cameras, DVR/NVR recorder, surveillance hard drive, power supply & connectors, free cable allocation, neat professional installation, and full mobile app remote-viewing configuration.',
+          ],
+          [
+              'q' => 'Which areas in Bali do you cover for CCTV installation and site surveys?',
+              'a' => 'Our local technicians cover all of Bali, including Denpasar, Badung (Kuta, Seminyak, Canggu, Kerobokan, Jimbaran, Nusa Dua, Uluwatu), Gianyar (Ubud), Tabanan, and surrounding areas.',
+          ],
+          [
+              'q' => 'Which CCTV brands do you supply and what warranty is included?',
+              'a' => 'We supply and install 100% original Hikvision, Dahua, HiLook, and Ezviz systems backed by up to 2 years of official warranty and responsive local after-sales support in Bali.',
+          ],
+          [
+              'q' => 'How long does CCTV installation take for a home or villa?',
+              'a' => 'Standard 2 to 4 camera installations are typically completed within 1 day (3–5 hours). Larger 8 to 16 channel villa or commercial installations with concealed conduit routing usually take 1–2 working days.',
+          ],
+          [
+              'q' => 'Can I request a free consultation and on-site survey before ordering?',
+              'a' => 'Yes, you can book a free WhatsApp consultation or on-site survey across Bali so our team can recommend optimal camera angles with zero blind spots tailored to your budget.',
+          ],
+      ];
 
   $schemaPackages = [];
   if (isset($packageList)) {
@@ -47,6 +101,9 @@
               ? ($pkg->description_ina ?: $pkg->description_eng)
               : ($pkg->description_eng ?: $pkg->description_ina);
           $pkgBrandList = is_array($pkg->brands) ? array_values($pkg->brands) : [];
+          $pkgUrl = $isId
+              ? route('packages.show', ['package' => $pkg->slug])
+              : route('packages.show', ['package' => $pkg->slug, 'lang' => 'en']);
           $schemaPackages[] = [
               '@type' => 'Offer',
               'name' => $pkg->name,
@@ -54,10 +111,11 @@
               'price' => (float) $pkg->price,
               'priceCurrency' => 'IDR',
               'availability' => 'https://schema.org/InStock',
-              'url' => $pageAnchorBase . '#list-paket',
+              'url' => $pkgUrl,
               'itemOffered' => [
                   '@type' => 'Product',
                   'name' => $pkg->name . ' CCTV Security Bali',
+                  'url' => $pkgUrl,
                   'brand' => [
                       '@type' => 'Brand',
                       'name' => $pkgBrandList[0] ?? 'RV CCTV Bali',
@@ -96,6 +154,9 @@
           $projDescRaw = $isId
               ? ($projItem->description_ina ?: $projItem->description_eng)
               : ($projItem->description_eng ?: $projItem->description_ina);
+          $projUrl = $isId
+              ? route('projects.show', ['pastProject' => $projItem->slug])
+              : route('projects.show', ['pastProject' => $projItem->slug, 'lang' => 'en']);
           $schemaProjects[] = [
               '@type' => 'ListItem',
               'position' => $idx + 1,
@@ -103,6 +164,7 @@
                   '@type' => 'CreativeWork',
                   'name' => $projItem->title,
                   'headline' => $projItem->title . ' - ' . ($projItem->sub_title ?: 'Bali'),
+                  'url' => $projUrl,
                   'description' => trim(strip_tags((string) $projDescRaw)) ?: ('Instalasi CCTV & Security System di ' . ($projItem->sub_title ?: 'Bali')),
                   'contentLocation' => [
                       '@type' => 'Place',
@@ -112,6 +174,18 @@
           ];
       }
   }
+
+  $schemaFaqEntities = array_map(
+      fn (array $faq): array => [
+          '@type' => 'Question',
+          'name' => $faq['q'],
+          'acceptedAnswer' => [
+              '@type' => 'Answer',
+              'text' => $faq['a'],
+          ],
+      ],
+      $faqItems
+  );
 
   $jsonLdGraph = [
       '@context' => 'https://schema.org',
@@ -141,6 +215,14 @@
                   '@type' => 'GeoCoordinates',
                   'latitude' => -8.7036194,
                   'longitude' => 115.202374,
+              ],
+              'openingHoursSpecification' => [
+                  [
+                      '@type' => 'OpeningHoursSpecification',
+                      'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+                      'opens' => '08:30',
+                      'closes' => '18:00',
+                  ],
               ],
               'areaServed' => [
                   ['@type' => 'AdministrativeArea', 'name' => 'Bali'],
@@ -197,6 +279,11 @@
               'name' => $isId ? 'Portofolio Proyek Instalasi CCTV Security Bali' : 'Bali CCTV & Security Installation Portfolio',
               'itemListElement' => $schemaProjects,
           ],
+          [
+              '@type' => 'FAQPage',
+              '@id' => $baseUrl . '/#faq',
+              'mainEntity' => $schemaFaqEntities,
+          ],
       ],
   ];
 @endphp
@@ -222,10 +309,10 @@
 
   <!-- Canonical & Multilingual Hreflang Tags -->
   <link rel="canonical" href="{{ $canonicalUrl }}">
-  <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
   <link rel="alternate" hreflang="id" href="{{ $idUrl }}">
-  <link rel="alternate" hreflang="x-default" href="{{ $baseUrl }}">
-  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ route('sitemap') }}">
+  <link rel="alternate" hreflang="en" href="{{ $enUrl }}">
+  <link rel="alternate" hreflang="x-default" href="{{ $idUrl }}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="{{ url('/sitemap.xml') }}">
 
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website">
@@ -263,7 +350,7 @@
   <!-- Structured Data JSON-LD for LocalBusiness, Packages, Promotions & Past Projects -->
   <script type="application/ld+json">{!! json_encode($jsonLdGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 </head>
-<body data-active-lang="{{ $currentLang ?? 'en' }}" data-wa-phone="{{ $rawDigitsPhone }}">
+<body data-active-lang="{{ $currentLang ?? 'id' }}" data-wa-phone="{{ $rawDigitsPhone }}">
 
   <!-- ========================================================================
        1. STICKY HEADER WITH OFFICIAL LOGO & MULTILINGUAL NAVIGATION
@@ -308,23 +395,28 @@
                   {{ $isId ? 'Tentang Kami' : 'About Us' }}
                 </a>
               </li>
+              <li class="nav-item">
+                <a class="nav-link nav-pill-link" href="#faq">
+                  FAQ
+                </a>
+              </li>
             </ul>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
               <div class="lang-switcher-pills" role="group" aria-label="Language Switcher">
                 <a
-                  href="{{ route('home', ['lang' => 'en']) }}"
-                  class="lang-switch-btn {{ !$isId ? 'active' : '' }}"
-                  data-lang-switch="en"
-                >
-                  English
-                </a>
-                <a
-                  href="{{ route('home', ['lang' => 'id']) }}"
+                  href="{{ $idUrl }}"
                   class="lang-switch-btn {{ $isId ? 'active' : '' }}"
                   data-lang-switch="id"
                 >
                   Indonesia
+                </a>
+                <a
+                  href="{{ $enUrl }}"
+                  class="lang-switch-btn {{ !$isId ? 'active' : '' }}"
+                  data-lang-switch="en"
+                >
+                  English
                 </a>
               </div>
 
@@ -350,14 +442,41 @@
          2. FULL-WIDTH ANIMATED VIDEO HERO SECTION (8 SECONDS, NO TEXT/BUTTONS)
          ====================================================================== -->
     <section id="home" class="hero-video-section" aria-label="{{ $isId ? 'Video Utama Paket CCTV Murah & Security System Bali' : 'Hero Video Affordable CCTV Packages & Security Systems in Bali' }}">
-      <h1 class="visually-hidden">
-        {{ $isId
-          ? 'RV CCTV TECHNOLOGY BALI - Jasa Pasang Paket CCTV Murah & Sistem Kamera Security Terbaik di Bali'
-          : 'RV CCTV TECHNOLOGY BALI - Affordable Ready-to-Install CCTV Packages & Professional Security Systems in Bali' }}
-      </h1>
       <video class="hero-bg-video" autoplay muted loop playsinline preload="metadata" title="RV CCTV Bali - Paket CCTV Murah & Security System">
         <source src="{{ asset('hero-cctv.mp4') }}" type="video/mp4">
       </video>
+    </section>
+
+    <!-- ======================================================================
+         2B. VISIBLE SEO HEADING & BALI SERVICE AREA STRIP
+         ====================================================================== -->
+    <section class="seo-intro-strip border-bottom" aria-labelledby="main-seo-heading">
+      <div class="container">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-8">
+            <span class="badge bg-brand-soft font-mono-tech mb-2">
+              {{ $isId ? 'DISTRIBUTOR & JASA PASANG CCTV RESMI BALI' : 'OFFICIAL CCTV DISTRIBUTOR & INSTALLER IN BALI' }}
+            </span>
+            <h1 id="main-seo-heading" class="seo-main-h1 mb-2">
+              {{ $isId
+                ? 'Jasa Pasang & Paket CCTV Murah Bergaransi di Bali'
+                : 'Affordable CCTV Installation & Security Packages in Bali' }}
+            </h1>
+            <p class="text-muted small mb-0">
+              {{ $isId
+                ? 'Solusi pemasangan kamera CCTV Hikvision, Dahua, HiLook & Ezviz untuk rumah, vila, hotel, toko, dan kantor — gratis survei lokasi & setting pantau HP.'
+                : 'Professional Hikvision, Dahua, HiLook & Ezviz CCTV installation for homes, villas, hotels, shops, and offices across Bali with free site survey & smartphone setup.' }}
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            <div class="d-flex flex-wrap justify-content-lg-end gap-1">
+              @foreach(['Denpasar', 'Badung', 'Canggu', 'Seminyak', 'Kuta', 'Ubud', 'Gianyar', 'Tabanan', 'Jimbaran', 'Nusa Dua'] as $baliArea)
+                <span class="bali-area-chip">{{ $baliArea }}</span>
+              @endforeach
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- ======================================================================
@@ -507,6 +626,9 @@
               $pkgDescription = $isId
                 ? ($packageItem->description_ina ?: $packageItem->description_eng)
                 : ($packageItem->description_eng ?: $packageItem->description_ina);
+              $packageDetailUrl = $isId
+                ? route('packages.show', ['package' => $packageItem->slug])
+                : route('packages.show', ['package' => $packageItem->slug, 'lang' => 'en']);
             @endphp
             <div
               class="col-12 col-md-6 col-xl-4 pkg-col"
@@ -524,7 +646,9 @@
                       <div class="pkg-web-price-note">
                         {{ $isId ? 'Harga Spesial Order Website' : 'Special Website Order Price' }}
                       </div>
-                      <div class="fw-bold small text-dark">{{ $packageItem->name }}</div>
+                      <a href="{{ $packageDetailUrl }}" class="fw-bold small text-dark text-decoration-none pkg-detail-title-link">
+                        {{ $packageItem->name }}
+                      </a>
                     </div>
                   </div>
 
@@ -580,6 +704,9 @@
                   >
                     {{ $isId ? 'Pesan ' . $packageItem->name : 'Order ' . $packageItem->name }}
                   </button>
+                  <a href="{{ $packageDetailUrl }}" class="btn btn-link btn-sm w-100 text-decoration-none text-muted fw-semibold mt-2">
+                    {{ $isId ? 'Lihat Spesifikasi & Detail Paket →' : 'View Full Package Specifications →' }}
+                  </a>
                 </div>
               </div>
             </div>
@@ -671,26 +798,36 @@
                 ? ($projectItem->description_ina ?: $projectItem->description_eng)
                 : ($projectItem->description_eng ?: $projectItem->description_ina);
               $projectAlt = $projectItem->title . ' - Instalasi CCTV Murah & Security System ' . ($projectItem->sub_title ?: 'Bali');
+              $projectDetailUrl = $isId
+                ? route('projects.show', ['pastProject' => $projectItem->slug])
+                : route('projects.show', ['pastProject' => $projectItem->slug, 'lang' => 'en']);
             @endphp
             <div class="col-12 col-md-4">
               <div class="project-monitor-card">
-                <div class="project-img-wrap">
+                <a href="{{ $projectDetailUrl }}" class="project-img-wrap d-block">
                   @if($projectMediaUrl)
                     <img src="{{ $projectMediaUrl }}" alt="{{ $projectAlt }}" title="{{ $projectAlt }}" loading="lazy" decoding="async">
                   @else
                     <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80" alt="{{ $projectAlt }}" title="{{ $projectAlt }}" loading="lazy" decoding="async">
                   @endif
-                </div>
+                </a>
                 <div class="p-4">
                   <span class="font-mono-tech text-brand-red small fw-bold">
                     {{ strtoupper($projectItem->sub_title ?: 'BALI, INDONESIA') }}
                   </span>
-                  <h3 class="h5 fw-bold mt-1 mb-2">{{ $projectItem->title }}</h3>
+                  <h3 class="h5 fw-bold mt-1 mb-2">
+                    <a href="{{ $projectDetailUrl }}" class="text-white text-decoration-none">
+                      {{ $projectItem->title }}
+                    </a>
+                  </h3>
                   <div class="small text-white-50 mb-3">
                     {!! $projectDesc !!}
                   </div>
-                  <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between small font-mono-tech text-white-50">
+                  <div class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center small font-mono-tech text-white-50">
                     <span>RV CCTV PRO</span>
+                    <a href="{{ $projectDetailUrl }}" class="text-white text-decoration-none fw-semibold">
+                      {{ $isId ? 'Detail →' : 'Details →' }}
+                    </a>
                   </div>
                 </div>
               </div>
@@ -854,6 +991,58 @@
       </div>
     </section>
 
+    <!-- ======================================================================
+         6B. FAQ SECTION (SEO RICH SNIPPETS FOR BALI CCTV SEARCHES)
+         ====================================================================== -->
+    <section id="faq" class="section-spacer bg-white border-top" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="row justify-content-between align-items-end mb-4">
+          <div class="col-lg-8">
+            <span class="badge bg-brand-soft font-mono-tech mb-2">
+              {{ $isId ? 'PERTANYAAN UMUM (FAQ)' : 'FREQUENTLY ASKED QUESTIONS' }}
+            </span>
+            <h2 id="faq-heading" class="display-6 fw-bolder mb-2">
+              {{ $isId ? 'Tanya Jawab Pasang CCTV di Bali' : 'CCTV Installation FAQ in Bali' }}
+            </h2>
+            <p class="text-muted mb-0">
+              {{ $isId
+                ? 'Informasi lengkap seputar harga paket, area layanan Bali, lama pengerjaan, dan garansi resmi RV CCTV Technology.'
+                : 'Quick answers about pricing, Bali service areas, installation time, and official warranty at RV CCTV Technology.' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="accordion faq-accordion" id="cctvFaqAccordion">
+          @foreach($faqItems as $faqIdx => $faqItem)
+            <div class="accordion-item faq-accordion-item">
+              <h3 class="accordion-header" id="faqHeading{{ $faqIdx }}">
+                <button
+                  class="accordion-button {{ $faqIdx > 0 ? 'collapsed' : '' }}"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#faqCollapse{{ $faqIdx }}"
+                  aria-expanded="{{ $faqIdx === 0 ? 'true' : 'false' }}"
+                  aria-controls="faqCollapse{{ $faqIdx }}"
+                >
+                  {{ $faqItem['q'] }}
+                </button>
+              </h3>
+              <div
+                id="faqCollapse{{ $faqIdx }}"
+                class="accordion-collapse collapse {{ $faqIdx === 0 ? 'show' : '' }}"
+                aria-labelledby="faqHeading{{ $faqIdx }}"
+                data-bs-parent="#cctvFaqAccordion"
+              >
+                <div class="accordion-body text-muted">
+                  {{ $faqItem['a'] }}
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ========================================================================
@@ -896,6 +1085,7 @@
             <li><a href="#list-paket" class="text-secondary text-decoration-none">{{ $isId ? 'Paket CCTV 2 / 4 / 8 / 16 CH' : 'CCTV Packages 2 / 4 / 8 / 16 CH' }}</a></li>
             <li><a href="#past-projects" class="text-secondary text-decoration-none">{{ $isId ? 'Portofolio Proyek Bali' : 'Bali Project Portfolio' }}</a></li>
             <li><a href="#about-us" class="text-secondary text-decoration-none">{{ $isId ? 'Tentang Kami & Showroom' : 'About Us & Showroom' }}</a></li>
+            <li><a href="#faq" class="text-secondary text-decoration-none">{{ $isId ? 'FAQ Pasang CCTV Bali' : 'Bali CCTV FAQ' }}</a></li>
           </ul>
         </div>
 

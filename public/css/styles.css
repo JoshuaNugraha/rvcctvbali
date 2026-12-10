@@ -1437,3 +1437,90 @@ body {
 .offer-wide-banner-clean:hover .offer-wide-full-img {
   transform: scale(1.02);
 }
+
+/* ==========================================================================
+   SEO INTRO STRIP, FAQ ACCORDION & DETAIL PAGES
+   ========================================================================== */
+.seo-intro-strip {
+  background-color: #FFFFFF;
+  padding: 1.75rem 0;
+}
+
+.seo-main-h1 {
+  font-size: clamp(1.45rem, 2.5vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-dark);
+  line-height: 1.2;
+}
+
+.bali-area-chip {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  background-color: #F3F4F6;
+  border: 1px solid var(--border-light);
+  border-radius: 99px;
+}
+
+.pkg-detail-title-link:hover {
+  color: var(--brand-red) !important;
+}
+
+.faq-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.faq-accordion-item {
+  border: 1px solid var(--border-light) !important;
+  border-radius: var(--radius-lg) !important;
+  overflow: hidden;
+  background-color: #FFFFFF;
+  box-shadow: 0 4px 16px -8px rgba(15, 17, 21, 0.06);
+}
+
+.faq-accordion-item .accordion-button {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-dark);
+  background-color: #FFFFFF;
+  padding: 1.15rem 1.35rem;
+  box-shadow: none !important;
+}
+
+.faq-accordion-item .accordion-button:not(.collapsed) {
+  color: var(--brand-red);
+  background-color: var(--brand-red-soft);
+}
+
+.faq-accordion-item .accordion-body {
+  padding: 1rem 1.35rem 1.25rem;
+  line-height: 1.7;
+}
+
+.detail-breadcrumb-bar {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-light);
+  padding: 0.85rem 0;
+  font-size: 0.88rem;
+}
+
+.detail-spec-card {
+  background-color: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.detail-project-cover {
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-light);
+}

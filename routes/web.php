@@ -20,8 +20,10 @@ use App\Models\Promotion;
 use App\Models\Visitor;
 use Illuminate\Support\Facades\Route;
 
-// Visitor landing page & SEO endpoints
+// Visitor landing page, detail pages & SEO endpoints
 Route::get('/', [FrontController::class, 'index'])->name('home');
+Route::get('/paket/{package:slug}', [FrontController::class, 'showPackage'])->name('packages.show');
+Route::get('/proyek/{pastProject:slug}', [FrontController::class, 'showProject'])->name('projects.show');
 Route::get('/robots.txt', [FrontController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 

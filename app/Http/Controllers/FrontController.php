@@ -19,18 +19,13 @@ use Illuminate\View\View;
 class FrontController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Display the public landing page (default language: Indonesian for local Bali SEO).
      */
     public function index(Request $request): View
     {
         Visitor::recordVisit($request);
 
-        $requestedLang = strtolower((string) $request->query('lang', ''));
-        if (in_array($requestedLang, ['en', 'id'], true)) {
-            $request->session()->put('visitorLang', $requestedLang);
-        }
-
-        $currentLang = $request->session()->get('visitorLang', 'en');
+        $currentLang = $this->resolveLanguage($request);
 
         $channelList = Channel::orderBy('total_channels')->get();
         $brandList = Brand::orderBy('name')->get();
@@ -38,22 +33,68 @@ class FrontController extends Controller
         $promotionList = Promotion::with('media')->orderBy('sequence')->latest()->get();
         $pastProjectList = PastProject::with('media')->orderBy('sequence')->latest()->get();
         $aboutUsRecord = AboutUs::with(['media', 'features'])->latest()->first();
-        $addressSetting = Setting::where('name', 'address')->first();
-        $phoneSetting = Setting::where('name', 'phone_number')->first();
-        $socialSetting = Setting::where('name', 'social_media')->first();
+        $commonSettings = $this->loadCommonSettings();
 
-        return view('front.index', compact(
-            'currentLang',
-            'channelList',
-            'brandList',
-            'packageList',
-            'promotionList',
-            'pastProjectList',
-            'aboutUsRecord',
-            'addressSetting',
-            'phoneSetting',
-            'socialSetting'
-        ));
+        return view('front.index', [
+            'currentLang' => $currentLang,
+            'channelList' => $channelList,
+            'brandList' => $brandList,
+            'packageList' => $packageList,
+            'promotionList' => $promotionList,
+            'pastProjectList' => $pastProjectList,
+            'aboutUsRecord' => $aboutUsRecord,
+            ...$commonSettings,
+        ]);
+    }
+
+    /**
+     * Display a dedicated SEO-friendly detail page for a CCTV package.
+     */
+    public function showPackage(Request $request, Package $package): View
+    {
+        Visitor::recordVisit($request);
+
+        $currentLang = $this->resolveLanguage($request);
+        $package->load('channel');
+
+        $relatedPackages = Package::with('channel')
+            ->whereKeyNot($package->id)
+            ->orderBy('sequence')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('front.package-detail', [
+            'currentLang' => $currentLang,
+            'package' => $package,
+            'relatedPackages' => $relatedPackages,
+            ...$this->loadCommonSettings(),
+        ]);
+    }
+
+    /**
+     * Display a dedicated SEO-friendly detail page for a completed installation project.
+     */
+    public function showProject(Request $request, PastProject $pastProject): View
+    {
+        Visitor::recordVisit($request);
+
+        $currentLang = $this->resolveLanguage($request);
+        $pastProject->load('media');
+
+        $relatedProjects = PastProject::with('media')
+            ->whereKeyNot($pastProject->id)
+            ->orderBy('sequence')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        return view('front.project-detail', [
+            'currentLang' => $currentLang,
+            'project' => $pastProject,
+            'relatedProjects' => $relatedProjects,
+            ...$this->loadCommonSettings(),
+        ]);
     }
 
     /**
@@ -61,7 +102,7 @@ class FrontController extends Controller
      */
     public function robots(): Response
     {
-        $sitemapUrl = route('sitemap');
+        $sitemapUrl = url('/sitemap.xml');
 
         $content = <<<TXT
 User-agent: *
@@ -78,45 +119,111 @@ TXT;
     }
 
     /**
-     * Generate XML sitemap with reciprocal hreflang links for search engines.
+     * Generate XML sitemap with reciprocal hreflang links for home, packages, and projects.
      */
     public function sitemap(): Response
     {
-        $lastMod = $this->resolveLastModifiedDate()->toAtomString();
+        $homeLastMod = $this->resolveLastModifiedDate()->toAtomString();
         $baseUrl = rtrim(url('/'), '/');
-        $idUrl = route('home', ['lang' => 'id']);
+        $enHomeUrl = route('home', ['lang' => 'en']);
 
-        $escapedBaseUrl = htmlspecialchars($baseUrl, ENT_XML1, 'UTF-8');
-        $escapedIdUrl = htmlspecialchars($idUrl, ENT_XML1, 'UTF-8');
+        $urlBlocks = [];
+        $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0');
 
-        $hreflangLinks = <<<XML
-        <xhtml:link rel="alternate" hreflang="en" href="{$escapedBaseUrl}"/>
-        <xhtml:link rel="alternate" hreflang="id" href="{$escapedIdUrl}"/>
-        <xhtml:link rel="alternate" hreflang="x-default" href="{$escapedBaseUrl}"/>
-XML;
+        $packages = Package::query()->select(['slug', 'updated_at'])->orderBy('sequence')->latest()->get();
+        foreach ($packages as $package) {
+            $idUrl = route('packages.show', ['package' => $package->slug]);
+            $enUrl = route('packages.show', ['package' => $package->slug, 'lang' => 'en']);
+            $lastMod = ($package->updated_at ?? now())->toAtomString();
+            $urlBlocks[] = $this->buildMultilingualUrlXml($idUrl, $enUrl, $lastMod, 'weekly', '0.8');
+        }
+
+        $projects = PastProject::query()->select(['slug', 'updated_at'])->orderBy('sequence')->latest()->get();
+        foreach ($projects as $project) {
+            $idUrl = route('projects.show', ['pastProject' => $project->slug]);
+            $enUrl = route('projects.show', ['pastProject' => $project->slug, 'lang' => 'en']);
+            $lastMod = ($project->updated_at ?? now())->toAtomString();
+            $urlBlocks[] = $this->buildMultilingualUrlXml($idUrl, $enUrl, $lastMod, 'monthly', '0.7');
+        }
+
+        $joinedBlocks = implode("\n", $urlBlocks);
 
         $xml = <<<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
-    <url>
-        <loc>{$escapedBaseUrl}</loc>
-        <lastmod>{$lastMod}</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>1.0</priority>
-{$hreflangLinks}
-    </url>
-    <url>
-        <loc>{$escapedIdUrl}</loc>
-        <lastmod>{$lastMod}</lastmod>
-        <changefreq>weekly</changefreq>
-        <priority>1.0</priority>
-{$hreflangLinks}
-    </url>
+{$joinedBlocks}
 </urlset>
 XML;
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /**
+     * Build reciprocal Indonesian (default) and English <url> entries for XML sitemap.
+     */
+    private function buildMultilingualUrlXml(
+        string $idUrl,
+        string $enUrl,
+        string $lastMod,
+        string $changeFreq,
+        string $priority
+    ): string {
+        $escapedIdUrl = htmlspecialchars($idUrl, ENT_XML1, 'UTF-8');
+        $escapedEnUrl = htmlspecialchars($enUrl, ENT_XML1, 'UTF-8');
+
+        $hreflangLinks = <<<XML
+        <xhtml:link rel="alternate" hreflang="id" href="{$escapedIdUrl}"/>
+        <xhtml:link rel="alternate" hreflang="en" href="{$escapedEnUrl}"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="{$escapedIdUrl}"/>
+XML;
+
+        return <<<XML
+    <url>
+        <loc>{$escapedIdUrl}</loc>
+        <lastmod>{$lastMod}</lastmod>
+        <changefreq>{$changeFreq}</changefreq>
+        <priority>{$priority}</priority>
+{$hreflangLinks}
+    </url>
+    <url>
+        <loc>{$escapedEnUrl}</loc>
+        <lastmod>{$lastMod}</lastmod>
+        <changefreq>{$changeFreq}</changefreq>
+        <priority>{$priority}</priority>
+{$hreflangLinks}
+    </url>
+XML;
+    }
+
+    /**
+     * Resolve the active visitor language deterministically from the URL query,
+     * defaulting to Indonesian ('id') so canonical URLs stay consistent for crawlers.
+     */
+    private function resolveLanguage(Request $request): string
+    {
+        $requestedLang = strtolower((string) $request->query('lang', ''));
+
+        return $requestedLang === 'en' ? 'en' : 'id';
+    }
+
+    /**
+     * Load shared site contact and social settings for public views.
+     *
+     * @return array{addressSetting: ?Setting, phoneSetting: ?Setting, socialSetting: ?Setting}
+     */
+    private function loadCommonSettings(): array
+    {
+        $settings = Setting::query()
+            ->whereIn('name', ['address', 'phone_number', 'social_media'])
+            ->get()
+            ->keyBy('name');
+
+        return [
+            'addressSetting' => $settings->get('address'),
+            'phoneSetting' => $settings->get('phone_number'),
+            'socialSetting' => $settings->get('social_media'),
+        ];
     }
 
     /**

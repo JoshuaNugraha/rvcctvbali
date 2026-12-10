@@ -3,15 +3,16 @@
 use App\Models\Brand;
 use App\Models\Channel;
 use App\Models\Package;
+use App\Models\PastProject;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-test('the visitor home page returns a successful response and renders database packages', function () {
+test('the visitor home page defaults to Indonesian and renders database packages, visible h1, and faq schema', function () {
     $channelItem = Channel::query()->create(['total_channels' => 8]);
     Brand::query()->create(['name' => 'Hikvision']);
 
-    Package::query()->create([
+    $package = Package::query()->create([
         'name' => '8-Camera Analog Package',
         'slug' => '8-camera-analog-package',
         'channel_id' => $channelItem->id,
@@ -31,7 +32,12 @@ test('the visitor home page returns a successful response and renders database p
 
     $response->assertStatus(200)
         ->assertSee('RV CCTV TECHNOLOGY')
-        ->assertSee('TOP OFFERS')
+        ->assertSee('PENAWARAN TERBAIK')
+        ->assertSee('Beranda')
+        ->assertSee('Paket CCTV')
+        ->assertSee('Konsultasi Gratis')
+        ->assertSee('Jasa Pasang &amp; Paket CCTV Murah Bergaransi di Bali', false)
+        ->assertSee('Tanya Jawab Pasang CCTV di Bali')
         ->assertSee('English')
         ->assertSee('Indonesia')
         ->assertSee('8-Camera Analog Package')
@@ -45,24 +51,86 @@ test('the visitor home page returns a successful response and renders database p
         ->assertSee('offer-card-image')
         ->assertSee('offer-full-img')
         ->assertSee('offer-wide-full-img')
-        ->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'">', false);
-
-    $indonesianResponse = $this->get('/?lang=id');
-    $indonesianResponse->assertStatus(200)
-        ->assertSee('Beranda')
-        ->assertSee('Paket CCTV')
-        ->assertSee('Konsultasi Gratis')
-        ->assertSee('cctv, bali, murah, security', false)
         ->assertSee('application/ld+json', false)
         ->assertSee('LocalBusiness', false)
         ->assertSee('OfferCatalog', false)
+        ->assertSee('FAQPage', false)
+        ->assertSee('OpeningHoursSpecification', false)
+        ->assertSee(route('packages.show', ['package' => $package->slug]), false)
+        ->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'">', false);
+
+    $indonesianQueryResponse = $this->get('/?lang=id');
+    $indonesianQueryResponse->assertStatus(200)
+        ->assertSee('Beranda')
+        ->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'">', false);
+
+    $englishResponse = $this->get('/?lang=en');
+    $englishResponse->assertStatus(200)
+        ->assertSee('TOP OFFERS')
+        ->assertSee('CCTV Installation FAQ in Bali')
         ->assertSee('hreflang="id"', false)
         ->assertSee('hreflang="en"', false)
-        ->assertSee('<link rel="canonical" href="'.route('home', ['lang' => 'id']).'">', false);
+        ->assertSee('<link rel="canonical" href="'.route('home', ['lang' => 'en']).'">', false);
+});
 
-    $englishQueryResponse = $this->get('/?lang=en');
-    $englishQueryResponse->assertStatus(200)
-        ->assertSee('<link rel="canonical" href="'.rtrim(url('/'), '/').'">', false);
+test('dedicated package and project detail pages render SEO metadata and structured data', function () {
+    $channelItem = Channel::query()->create(['total_channels' => 4]);
+
+    $package = Package::query()->create([
+        'name' => 'Paket 4 Kamera Hikvision Bali',
+        'slug' => 'paket-4-kamera-hikvision-bali',
+        'channel_id' => $channelItem->id,
+        'brands' => ['Hikvision'],
+        'price' => 4200000,
+        'cameras' => '4 Unit Kamera 2MP',
+        'recorder_unit' => 'DVR 4 Channel',
+        'storage' => 'HDD 500GB',
+        'power_connectors' => 'PSU + BNC + DC',
+        'cable' => 'Gratis 40 Meter',
+        'service' => 'Gratis Instalasi & Setting HP',
+        'description_ina' => '<p>Paket 4 kamera ideal untuk rumah dan vila di Bali.</p>',
+        'description_eng' => '<p>4-camera package ideal for homes and villas in Bali.</p>',
+    ]);
+
+    $project = PastProject::query()->create([
+        'title' => 'Instalasi CCTV Villa Canggu',
+        'sub_title' => 'Canggu, Badung, Bali',
+        'slug' => 'instalasi-cctv-villa-canggu',
+        'description_ina' => '<p>Pemasangan 8 titik kamera ColorVu dengan pipa konduit rapi.</p>',
+        'description_eng' => '<p>8-point ColorVu camera setup with concealed conduit routing.</p>',
+    ]);
+
+    $pkgUrl = route('packages.show', ['package' => $package->slug]);
+    $pkgEnUrl = route('packages.show', ['package' => $package->slug, 'lang' => 'en']);
+
+    $this->get($pkgUrl)
+        ->assertStatus(200)
+        ->assertSee('Paket 4 Kamera Hikvision Bali')
+        ->assertSee('Rp 4.200.000')
+        ->assertSee('BreadcrumbList', false)
+        ->assertSee('"@type":"Product"', false)
+        ->assertSee('<link rel="canonical" href="'.$pkgUrl.'">', false);
+
+    $this->get($pkgEnUrl)
+        ->assertStatus(200)
+        ->assertSee('Package Specifications &amp; Inclusions', false)
+        ->assertSee('<link rel="canonical" href="'.$pkgEnUrl.'">', false);
+
+    $projUrl = route('projects.show', ['pastProject' => $project->slug]);
+    $projEnUrl = route('projects.show', ['pastProject' => $project->slug, 'lang' => 'en']);
+
+    $this->get($projUrl)
+        ->assertStatus(200)
+        ->assertSee('Instalasi CCTV Villa Canggu')
+        ->assertSee('CANGGU, BADUNG, BALI')
+        ->assertSee('BreadcrumbList', false)
+        ->assertSee('"@type":"CreativeWork"', false)
+        ->assertSee('<link rel="canonical" href="'.$projUrl.'">', false);
+
+    $this->get($projEnUrl)
+        ->assertStatus(200)
+        ->assertSee('8-point ColorVu camera setup')
+        ->assertSee('<link rel="canonical" href="'.$projEnUrl.'">', false);
 });
 
 test('the dynamic robots txt endpoint allows crawlers and uses an absolute sitemap url', function () {
@@ -72,12 +140,30 @@ test('the dynamic robots txt endpoint allows crawlers and uses an absolute sitem
         ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
         ->assertSee("User-agent: *\nAllow: /", false)
         ->assertSee('Disallow: /admin', false)
-        ->assertSee('Sitemap: '.route('sitemap'), false);
+        ->assertSee('Sitemap: '.url('/sitemap.xml'), false);
 });
 
-test('the sitemap xml endpoint returns valid xml with reciprocal hreflang links', function () {
+test('the sitemap xml endpoint includes home, packages, and projects with reciprocal hreflang links', function () {
+    $channelItem = Channel::query()->create(['total_channels' => 4]);
+
+    $package = Package::query()->create([
+        'name' => 'Paket 4CH Murah',
+        'slug' => 'paket-4ch-murah',
+        'channel_id' => $channelItem->id,
+        'brands' => ['Dahua'],
+        'price' => 3600000,
+    ]);
+
+    $project = PastProject::query()->create([
+        'title' => 'Proyek CCTV Ubud',
+        'sub_title' => 'Ubud, Gianyar',
+        'slug' => 'proyek-cctv-ubud',
+    ]);
+
     $baseUrl = rtrim(url('/'), '/');
-    $idUrl = route('home', ['lang' => 'id']);
+    $enHomeUrl = route('home', ['lang' => 'en']);
+    $pkgUrl = route('packages.show', ['package' => $package->slug]);
+    $projUrl = route('projects.show', ['pastProject' => $project->slug]);
 
     $response = $this->get('/sitemap.xml');
 
@@ -85,12 +171,14 @@ test('the sitemap xml endpoint returns valid xml with reciprocal hreflang links'
         ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
         ->assertSee('<urlset', false)
         ->assertSee("<loc>{$baseUrl}</loc>", false)
-        ->assertSee("<loc>{$idUrl}</loc>", false)
-        ->assertDontSee('lang=en', false);
+        ->assertSee("<loc>{$enHomeUrl}</loc>", false)
+        ->assertSee("<loc>{$pkgUrl}</loc>", false)
+        ->assertSee("<loc>{$projUrl}</loc>", false)
+        ->assertDontSee('lang=id', false);
 
     $xml = simplexml_load_string($response->getContent());
     expect($xml)->not->toBeFalse()
-        ->and(count($xml->url))->toBe(2);
+        ->and(count($xml->url))->toBe(6);
 
     foreach ($xml->url as $urlEntry) {
         $links = $urlEntry->children('http://www.w3.org/1999/xhtml')->link;
