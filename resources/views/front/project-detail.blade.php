@@ -93,6 +93,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{ $seoTitle }}</title>
   <meta name="description" content="{{ $seoDescription }}">
+  <meta name="keywords" content="rvcctvbali, rvcctv, rv cctv bali, cctv solution bali, hikvision bali, dahua bali, hilook bali, ezviz bali, {{ strtolower($project->title) }}, pasang cctv {{ strtolower($locationLabel) }}">
   <meta name="author" content="RV CCTV TECHNOLOGY BALI">
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   @if(config('seotools.meta.webmaster_tags.google'))

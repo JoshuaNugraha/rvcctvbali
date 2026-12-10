@@ -30,9 +30,9 @@
       ? 'RV CCTV TECHNOLOGY | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali'
       : 'RV CCTV TECHNOLOGY | Affordable Ready-to-Install CCTV Packages & Security Systems in Bali';
   $seoDescription = $isId
-      ? 'Distributor resmi & jasa pasang paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Solusi sistem kamera security rumah, vila & bisnis 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz bergaransi resmi.'
-      : 'Official distributor & affordable CCTV installation service in Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security camera packages with official warranty.';
-  $seoKeywords = 'cctv, bali, murah, security, pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, jasa pasang cctv badung gianyar tabanan';
+      ? 'RV CCTV Bali (rvcctvbali) — CCTV Solution Bali, distributor resmi & jasa pasang paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Paket kamera security Hikvision Bali, Dahua, HiLook & Ezviz 2, 4, 8, 16 Channel bergaransi resmi.'
+      : 'RV CCTV Bali (rvcctvbali) — Trusted CCTV Solution Bali, official distributor & affordable CCTV installation service across Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision Bali, Dahua, HiLook & Ezviz security systems with official warranty.';
+  $seoKeywords = 'rvcctvbali, rvcctv, rv cctv, rv cctv bali, cctv solution bali, cctv bali solution, hikvision bali, dahua bali, hilook bali, ezviz bali, cctv colorvu bali, cctv, bali, murah, security, pasang cctv bali, jasa pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, pasang cctv canggu seminyak ubud, jasa pasang cctv badung gianyar tabanan';
   $baseUrl = rtrim(url('/'), '/');
   $idUrl = $baseUrl;
   $enUrl = route('home', ['lang' => 'en']);
@@ -278,7 +278,13 @@
               '@type' => ['LocalBusiness', 'HomeAndConstructionBusiness', 'Store'],
               '@id' => $baseUrl . '/#organization',
               'name' => 'RV CCTV TECHNOLOGY BALI',
-              'alternateName' => 'RV CCTV Bali - Paket CCTV Murah & Security System',
+              'alternateName' => [
+                  'rvcctvbali',
+                  'rvcctv',
+                  'RV CCTV Bali',
+                  'CCTV Solution Bali',
+                  'RV CCTV Bali - Paket CCTV Murah & Security System',
+              ],
               'description' => $seoDescription,
               'url' => $baseUrl,
               'logo' => $logoUrl,
@@ -324,9 +330,16 @@
               'knowsAbout' => [
                   'CCTV',
                   'Bali',
+                  'CCTV Solution Bali',
+                  'Jasa Pasang CCTV Bali',
                   'Paket CCTV Murah',
                   'Security System',
                   'IP Camera Installation',
+                  'Hikvision Bali',
+                  'Dahua Bali',
+                  'HiLook Bali',
+                  'Ezviz Bali',
+                  'CCTV ColorVu Bali',
                   'Hikvision',
                   'Dahua',
                   'HiLook',
@@ -344,6 +357,7 @@
               '@id' => $baseUrl . '/#website',
               'url' => $baseUrl,
               'name' => 'RV CCTV TECHNOLOGY BALI',
+              'alternateName' => ['rvcctvbali', 'rvcctv', 'RV CCTV Bali', 'CCTV Solution Bali'],
               'description' => $seoDescription,
               'inLanguage' => ['id-ID', 'en-US'],
               'keywords' => $seoKeywords,
@@ -1172,8 +1186,8 @@
           </div>
           <p class="small mb-3" style="max-width: 420px;">
             {{ $isId
-              ? 'Paket CCTV murah siap pasang, IP Camera, dan layanan instalasi sistem security profesional untuk Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), dan seluruh wilayah Bali.'
-              : 'Affordable ready-to-install CCTV packages, IP Cameras, and professional security system installation services for Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), and all across Bali.' }}
+              ? 'RV CCTV Bali (rvcctvbali) — CCTV Solution Bali terpercaya untuk paket CCTV murah siap pasang, Hikvision Bali, Dahua, HiLook, Ezviz, IP Camera, dan layanan instalasi security profesional di Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), dan seluruh Bali.'
+              : 'RV CCTV Bali (rvcctvbali) — Your trusted CCTV Solution Bali for ready-to-install Hikvision Bali, Dahua, HiLook, Ezviz, IP Cameras, and professional security installations across Denpasar, Badung (Kuta, Canggu, Seminyak, Jimbaran, Nusa Dua), Gianyar (Ubud), and all of Bali.' }}
           </p>
           <address class="small text-white mb-0" style="font-style: normal;">
             <div>

@@ -155,29 +155,3 @@
 </div>
 @endsection
 
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        if (typeof window.tinymce !== 'undefined' && window.tinymce.editors.length === 0) {
-            window.tinymce.init({
-                selector: 'textarea.tinymce-editor',
-                base_url: '{{ asset("js/tinymce") }}',
-                suffix: '.min',
-                license_key: 'gpl',
-                height: 280,
-                menubar: false,
-                branding: false,
-                promotion: false,
-                plugins: 'lists link table code wordcount',
-                toolbar: 'undo redo | blocks | bold italic underline | bullist numlist | link table | removeformat code',
-                setup: function (editorInstance) {
-                    editorInstance.on('change input undo redo', function () {
-                        editorInstance.save();
-                    });
-                }
-            });
-        }
-    });
-</script>
-@endpush
-

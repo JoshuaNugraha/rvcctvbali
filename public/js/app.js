@@ -241,25 +241,32 @@ function initDeleteConfirmations() {
 
 // Auto-initialize TinyMCE on DOM Ready
 function initTinyMce() {
-  if (typeof window.tinymce !== "undefined" && document.querySelector("textarea.tinymce-editor")) {
-    window.tinymce.init({
-      selector: "textarea.tinymce-editor",
-      base_url: "/js/tinymce",
-      suffix: ".min",
-      license_key: "gpl",
-      height: 280,
-      menubar: false,
-      branding: false,
-      promotion: false,
-      plugins: "lists link table code wordcount",
-      toolbar: "undo redo | blocks | bold italic underline | bullist numlist | link table | removeformat code",
-      setup: (editorInstance) => {
-        editorInstance.on("change input undo redo", () => {
-          editorInstance.save();
-        });
-      }
-    });
+  if (typeof window.tinymce === "undefined" || !document.querySelector("textarea.tinymce-editor")) {
+    return;
   }
+
+  const activeEditors = typeof window.tinymce.get === "function" ? window.tinymce.get() : [];
+  if (activeEditors.length > 0) {
+    return;
+  }
+
+  window.tinymce.init({
+    selector: "textarea.tinymce-editor",
+    base_url: window.tinymce.baseURL || "/js/tinymce",
+    suffix: ".min",
+    license_key: "gpl",
+    height: 280,
+    menubar: false,
+    branding: false,
+    promotion: false,
+    plugins: "lists link table code wordcount",
+    toolbar: "undo redo | blocks | bold italic underline | bullist numlist | link table | removeformat code",
+    setup: (editorInstance) => {
+      editorInstance.on("change input undo redo", () => {
+        editorInstance.save();
+      });
+    }
+  });
 }
 
 // Initialization on DOM Ready
