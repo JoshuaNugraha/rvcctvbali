@@ -56,6 +56,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Canonical URL Enforcement
+    |--------------------------------------------------------------------------
+    |
+    | When null, canonical non-www HTTPS redirects run automatically in
+    | production while leaving local and testing environments unaffected.
+    | Set APP_FORCE_CANONICAL_URL=true/false to override explicitly.
+    |
+    */
+
+    'force_canonical_url' => env('APP_FORCE_CANONICAL_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

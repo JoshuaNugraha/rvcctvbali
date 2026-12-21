@@ -5,6 +5,21 @@
 
     RewriteEngine On
 
+    # Force canonical non-www HTTPS domain in production (single-hop 301)
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteCond %{HTTP_HOST} ^www\.rvcctvbali\.com$ [NC]
+    RewriteRule ^ https://rvcctvbali.com%{REQUEST_URI} [L,R=301,NE]
+
+    RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+    RewriteCond %{HTTP_HOST} ^rvcctvbali\.com$ [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+    RewriteRule ^ https://rvcctvbali.com%{REQUEST_URI} [L,R=301,NE]
+
+    # Redirect direct /index.php requests to clean canonical URLs
+    RewriteCond %{THE_REQUEST} ^(?:GET|HEAD)\s/+index\.php(?:/([^\s?]*))?[\s?] [NC]
+    RewriteRule ^ /%1 [L,R=301,NE]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
