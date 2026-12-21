@@ -27,11 +27,11 @@
   $tiktokUrl = !empty($socialContent['tiktok']) ? $socialContent['tiktok'] : 'https://tiktok.com/@rvcctvbali';
 
   $seoTitle = $isId
-      ? 'RV CCTV TECHNOLOGY | Paket Pasang CCTV Murah & Sistem Security Terbaik di Bali'
-      : 'RV CCTV TECHNOLOGY | Affordable Ready-to-Install CCTV Packages & Security Systems in Bali';
+      ? 'RV CCTV Bali (rvcctvbali) | Jasa Pasang & Paket CCTV Bali Murah Bergaransi'
+      : 'RV CCTV Bali (rvcctvbali) | Affordable CCTV Bali Installation & Security Systems';
   $seoDescription = $isId
-      ? 'RV CCTV Bali (rvcctvbali) — CCTV Solution Bali, distributor resmi & jasa pasang paket CCTV murah di Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Paket kamera security Hikvision Bali, Dahua, HiLook & Ezviz 2, 4, 8, 16 Channel bergaransi resmi.'
-      : 'RV CCTV Bali (rvcctvbali) — Trusted CCTV Solution Bali, official distributor & affordable CCTV installation service across Bali (Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar, Tabanan). Ready-to-install 2, 4, 8, 16 Channel Hikvision Bali, Dahua, HiLook & Ezviz security systems with official warranty.';
+      ? 'RV CCTV Bali (rvcctvbali) — Distributor resmi & jasa pasang CCTV Bali murah bergaransi di Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar & Tabanan. Paket CCTV Hikvision, Dahua, HiLook & Ezviz 2, 4, 8, 16 Channel siap pasang.'
+      : 'RV CCTV Bali (rvcctvbali) — Official distributor & affordable CCTV Bali installation service across Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar & Tabanan. Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security systems with official warranty.';
   $seoKeywords = 'rvcctvbali, rvcctv, rv cctv, rv cctv bali, cctv solution bali, cctv bali solution, hikvision bali, dahua bali, hilook bali, ezviz bali, cctv colorvu bali, cctv, bali, murah, security, pasang cctv bali, jasa pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, pasang cctv canggu seminyak ubud, jasa pasang cctv badung gianyar tabanan';
   $baseUrl = rtrim(url('/'), '/');
   $idUrl = $baseUrl;
@@ -116,23 +116,28 @@
           $pkgUrl = $isId
               ? route('packages.show', ['package' => $pkg->slug])
               : route('packages.show', ['package' => $pkg->slug, 'lang' => 'en']);
+          $pkgDescriptionText = trim(strip_tags((string) $pkgDescRaw)) ?: ($pkg->name . ' - Paket CCTV Murah & Security System Bali');
           $schemaPackages[] = [
               '@type' => 'Offer',
               'name' => $pkg->name,
-              'description' => trim(strip_tags((string) $pkgDescRaw)) ?: ($pkg->name . ' - Paket CCTV Murah & Security System Bali'),
+              'description' => $pkgDescriptionText,
               'price' => (float) $pkg->price,
               'priceCurrency' => 'IDR',
               'availability' => 'https://schema.org/InStock',
               'url' => $pkgUrl,
               'itemOffered' => [
-                  '@type' => 'Product',
+                  '@type' => 'Service',
                   'name' => $pkg->name . ' CCTV Security Bali',
+                  'description' => $pkgDescriptionText,
                   'url' => $pkgUrl,
-                  'brand' => [
-                      '@type' => 'Brand',
-                      'name' => $pkgBrandList[0] ?? 'RV CCTV Bali',
+                  'serviceType' => 'CCTV & Security Systems Installation',
+                  'provider' => [
+                      '@id' => $baseUrl . '/#organization',
                   ],
-                  'category' => 'CCTV & Security Systems',
+                  'areaServed' => [
+                      '@type' => 'AdministrativeArea',
+                      'name' => 'Bali',
+                  ],
               ],
           ];
       }
@@ -277,13 +282,15 @@
           [
               '@type' => ['LocalBusiness', 'HomeAndConstructionBusiness', 'Store'],
               '@id' => $baseUrl . '/#organization',
-              'name' => 'RV CCTV TECHNOLOGY BALI',
+              'name' => 'RV CCTV Bali',
               'alternateName' => [
                   'rvcctvbali',
                   'rvcctv',
+                  'rvcctv bali',
                   'RV CCTV Bali',
+                  'RV CCTV TECHNOLOGY BALI',
+                  'CCTV Bali',
                   'CCTV Solution Bali',
-                  'RV CCTV Bali - Paket CCTV Murah & Security System',
               ],
               'description' => $seoDescription,
               'url' => $baseUrl,
@@ -356,8 +363,8 @@
               '@type' => 'WebSite',
               '@id' => $baseUrl . '/#website',
               'url' => $baseUrl,
-              'name' => 'RV CCTV TECHNOLOGY BALI',
-              'alternateName' => ['rvcctvbali', 'rvcctv', 'RV CCTV Bali', 'CCTV Solution Bali'],
+              'name' => 'RV CCTV Bali',
+              'alternateName' => ['rvcctvbali', 'rvcctv', 'rvcctv bali', 'RV CCTV TECHNOLOGY BALI', 'CCTV Bali', 'CCTV Solution Bali'],
               'description' => $seoDescription,
               'inLanguage' => ['id-ID', 'en-US'],
               'keywords' => $seoKeywords,
@@ -429,7 +436,7 @@
 
   <!-- Open Graph / Facebook / WhatsApp -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="RV CCTV TECHNOLOGY BALI">
+  <meta property="og:site_name" content="RV CCTV Bali">
   <meta property="og:title" content="{{ $seoTitle }}">
   <meta property="og:description" content="{{ $seoDescription }}">
   <meta property="og:url" content="{{ $canonicalUrl }}">
@@ -595,17 +602,17 @@
         <div class="row align-items-center g-3">
           <div class="col-lg-8">
             <span class="badge bg-brand-soft font-mono-tech mb-2">
-              {{ $isId ? 'DISTRIBUTOR & JASA PASANG CCTV RESMI BALI' : 'OFFICIAL CCTV DISTRIBUTOR & INSTALLER IN BALI' }}
+              {{ $isId ? 'RV CCTV BALI — DISTRIBUTOR & JASA PASANG CCTV RESMI BALI' : 'RV CCTV BALI — OFFICIAL CCTV DISTRIBUTOR & INSTALLER IN BALI' }}
             </span>
             <h1 id="main-seo-heading" class="seo-main-h1 mb-2">
               {{ $isId
-                ? 'Jasa Pasang & Paket CCTV Murah Bergaransi di Bali'
-                : 'Affordable CCTV Installation & Security Packages in Bali' }}
+                ? 'RV CCTV Bali — Jasa Pasang & Paket CCTV Murah Bergaransi di Bali'
+                : 'RV CCTV Bali — Affordable CCTV Installation & Security Packages in Bali' }}
             </h1>
             <p class="text-muted small mb-0">
               {{ $isId
-                ? 'Solusi pemasangan kamera CCTV Hikvision, Dahua, HiLook & Ezviz untuk rumah, vila, hotel, toko, dan kantor — gratis survei lokasi & setting pantau HP.'
-                : 'Professional Hikvision, Dahua, HiLook & Ezviz CCTV installation for homes, villas, hotels, shops, and offices across Bali with free site survey & smartphone setup.' }}
+                ? 'RV CCTV Bali (rvcctvbali) adalah spesialis CCTV Bali terpercaya untuk pemasangan kamera Hikvision, Dahua, HiLook & Ezviz di rumah, vila, hotel, toko, dan kantor — gratis survei lokasi & setting pantau HP.'
+                : 'RV CCTV Bali (rvcctvbali) is your trusted CCTV Bali specialist for Hikvision, Dahua, HiLook & Ezviz camera installations in homes, villas, hotels, shops, and offices with free site survey & smartphone setup.' }}
             </p>
           </div>
           <div class="col-lg-4 text-lg-end">
