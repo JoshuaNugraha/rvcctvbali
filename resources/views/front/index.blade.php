@@ -30,9 +30,9 @@
       ? 'RV CCTV Bali (rvcctvbali) | Jasa Pasang & Paket CCTV Bali Murah Bergaransi'
       : 'RV CCTV Bali (rvcctvbali) | Affordable CCTV Bali Installation & Security Systems';
   $seoDescription = $isId
-      ? 'RV CCTV Bali (rvcctvbali) — Distributor resmi & jasa pasang CCTV Bali murah bergaransi di Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar & Tabanan. Paket CCTV Hikvision, Dahua, HiLook & Ezviz 2, 4, 8, 16 Channel siap pasang.'
-      : 'RV CCTV Bali (rvcctvbali) — Official distributor & affordable CCTV Bali installation service across Denpasar, Badung, Canggu, Seminyak, Ubud, Gianyar & Tabanan. Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security systems with official warranty.';
-  $seoKeywords = 'rvcctvbali, rvcctv, rv cctv, rv cctv bali, cctv solution bali, cctv bali solution, hikvision bali, dahua bali, hilook bali, ezviz bali, cctv colorvu bali, cctv, bali, murah, security, pasang cctv bali, jasa pasang cctv bali, paket cctv murah bali, cctv security bali, jual cctv murah denpasar, instalasi cctv bali, cctv hikvision bali, cctv dahua bali, kamera security vila bali, pasang cctv canggu seminyak ubud, jasa pasang cctv badung gianyar tabanan';
+      ? 'RV CCTV Bali (rvcctvbali) — Distributor resmi & jasa pasang CCTV Bali murah bergaransi di Denpasar, Uluwatu, Badung, Canggu, Seminyak, Kuta, Ubud, Gianyar & Tabanan. Paket CCTV Hikvision, Dahua, HiLook & Ezviz 2, 4, 8, 16 Channel siap pasang.'
+      : 'RV CCTV Bali (rvcctvbali) — Official distributor & affordable CCTV Bali installation service across Denpasar, Uluwatu, Badung, Canggu, Seminyak, Kuta, Ubud, Gianyar & Tabanan. Ready-to-install 2, 4, 8, 16 Channel Hikvision, Dahua, HiLook & Ezviz security systems with official warranty.';
+  $seoKeywords = 'rvcctvbali, rvcctv, rv cctv, rv cctv bali, cctv bali, cctv uluwatu, pasang cctv uluwatu, cctv solution bali, cctv bali solution, hikvision bali, dahua bali, hilook bali, ezviz bali, cctv colorvu bali, pasang cctv bali, jasa pasang cctv bali, paket cctv murah bali, jual cctv murah denpasar, pasang cctv canggu seminyak ubud, jasa pasang cctv badung gianyar tabanan, cctv jimbaran nusa dua sanur singaraja';
   $baseUrl = rtrim(url('/'), '/');
   $idUrl = $baseUrl;
   $enUrl = route('home', ['lang' => 'en']);
@@ -276,6 +276,25 @@
       $faqItems
   );
 
+  $areaServedSchema = [
+      ['@type' => 'AdministrativeArea', 'name' => 'Bali'],
+  ];
+  if (isset($serviceAreaList) && $serviceAreaList->count() > 0) {
+      foreach ($serviceAreaList as $areaItem) {
+          $areaServedSchema[] = [
+              '@type' => 'Place',
+              'name' => $areaItem->name . ', Bali',
+              'url' => $isId
+                  ? route('areas.show', ['serviceArea' => $areaItem->slug])
+                  : route('areas.show', ['serviceArea' => $areaItem->slug, 'lang' => 'en']),
+          ];
+      }
+  } else {
+      foreach (['Uluwatu', 'Denpasar', 'Badung', 'Canggu', 'Seminyak', 'Kuta', 'Ubud', 'Gianyar', 'Tabanan', 'Jimbaran', 'Nusa Dua', 'Sanur', 'Singaraja', 'Klungkung', 'Karangasem'] as $fallbackPlace) {
+          $areaServedSchema[] = ['@type' => 'Place', 'name' => $fallbackPlace . ', Bali'];
+      }
+  }
+
   $jsonLdGraph = [
       '@context' => 'https://schema.org',
       '@graph' => [
@@ -321,19 +340,7 @@
                       'closes' => '18:00',
                   ],
               ],
-              'areaServed' => [
-                  ['@type' => 'AdministrativeArea', 'name' => 'Bali'],
-                  ['@type' => 'City', 'name' => 'Denpasar'],
-                  ['@type' => 'AdministrativeArea', 'name' => 'Badung'],
-                  ['@type' => 'AdministrativeArea', 'name' => 'Gianyar'],
-                  ['@type' => 'AdministrativeArea', 'name' => 'Tabanan'],
-                  ['@type' => 'Place', 'name' => 'Canggu'],
-                  ['@type' => 'Place', 'name' => 'Seminyak'],
-                  ['@type' => 'Place', 'name' => 'Kuta'],
-                  ['@type' => 'Place', 'name' => 'Ubud'],
-                  ['@type' => 'Place', 'name' => 'Jimbaran'],
-                  ['@type' => 'Place', 'name' => 'Nusa Dua'],
-              ],
+              'areaServed' => $areaServedSchema,
               'knowsAbout' => [
                   'CCTV',
                   'Bali',
@@ -597,10 +604,10 @@
     <!-- ======================================================================
          2B. VISIBLE SEO HEADING & BALI SERVICE AREA STRIP
          ====================================================================== -->
-    <section class="seo-intro-strip border-bottom" aria-labelledby="main-seo-heading">
+    <section id="service-areas" class="seo-intro-strip border-bottom" aria-labelledby="main-seo-heading">
       <div class="container">
         <div class="row align-items-center g-3">
-          <div class="col-lg-8">
+          <div class="col-lg-7">
             <span class="badge bg-brand-soft font-mono-tech mb-2">
               {{ $isId ? 'RV CCTV BALI — DISTRIBUTOR & JASA PASANG CCTV RESMI BALI' : 'RV CCTV BALI — OFFICIAL CCTV DISTRIBUTOR & INSTALLER IN BALI' }}
             </span>
@@ -611,15 +618,28 @@
             </h1>
             <p class="text-muted small mb-0">
               {{ $isId
-                ? 'RV CCTV Bali (rvcctvbali) adalah spesialis CCTV Bali terpercaya untuk pemasangan kamera Hikvision, Dahua, HiLook & Ezviz di rumah, vila, hotel, toko, dan kantor — gratis survei lokasi & setting pantau HP.'
-                : 'RV CCTV Bali (rvcctvbali) is your trusted CCTV Bali specialist for Hikvision, Dahua, HiLook & Ezviz camera installations in homes, villas, hotels, shops, and offices with free site survey & smartphone setup.' }}
+                ? 'RV CCTV Bali (rvcctvbali) adalah spesialis CCTV Bali terpercaya untuk pemasangan kamera Hikvision, Dahua, HiLook & Ezviz di Uluwatu, Denpasar, Canggu, Seminyak, Ubud, dan seluruh Bali — gratis survei lokasi & setting pantau HP.'
+                : 'RV CCTV Bali (rvcctvbali) is your trusted CCTV Bali specialist for Hikvision, Dahua, HiLook & Ezviz camera installations across Uluwatu, Denpasar, Canggu, Seminyak, Ubud, and all of Bali with free site survey & smartphone setup.' }}
             </p>
           </div>
-          <div class="col-lg-4 text-lg-end">
+          <div class="col-lg-5 text-lg-end">
             <div class="d-flex flex-wrap justify-content-lg-end gap-1">
-              @foreach(['Denpasar', 'Badung', 'Canggu', 'Seminyak', 'Kuta', 'Ubud', 'Gianyar', 'Tabanan', 'Jimbaran', 'Nusa Dua'] as $baliArea)
-                <span class="bali-area-chip">{{ $baliArea }}</span>
-              @endforeach
+              @if(isset($serviceAreaList) && $serviceAreaList->count() > 0)
+                @foreach($serviceAreaList as $areaItem)
+                  @php
+                    $areaUrl = $isId
+                        ? route('areas.show', ['serviceArea' => $areaItem->slug])
+                        : route('areas.show', ['serviceArea' => $areaItem->slug, 'lang' => 'en']);
+                  @endphp
+                  <a href="{{ $areaUrl }}" class="bali-area-chip text-decoration-none" title="Jasa Pasang CCTV {{ $areaItem->name }} - RV CCTV Bali">
+                    CCTV {{ $areaItem->name }}
+                  </a>
+                @endforeach
+              @else
+                @foreach(['Uluwatu', 'Denpasar', 'Badung', 'Canggu', 'Seminyak', 'Kuta', 'Ubud', 'Gianyar', 'Tabanan', 'Jimbaran', 'Nusa Dua', 'Sanur'] as $baliArea)
+                  <span class="bali-area-chip">{{ $baliArea }}</span>
+                @endforeach
+              @endif
             </div>
           </div>
         </div>
@@ -1268,6 +1288,29 @@
         </div>
 
       </div>
+
+      @if(isset($serviceAreaList) && $serviceAreaList->count() > 0)
+        <div class="py-3 border-bottom border-secondary border-opacity-25">
+          <div class="small fw-bold text-white mb-2">
+            {{ $isId ? 'Area Layanan Pasang CCTV di Bali:' : 'CCTV Installation Service Areas Across Bali:' }}
+          </div>
+          <div class="d-flex flex-wrap gap-2 small">
+            @foreach($serviceAreaList as $areaItem)
+              @php
+                $footerAreaUrl = $isId
+                    ? route('areas.show', ['serviceArea' => $areaItem->slug])
+                    : route('areas.show', ['serviceArea' => $areaItem->slug, 'lang' => 'en']);
+              @endphp
+              <a href="{{ $footerAreaUrl }}" class="text-secondary text-decoration-none footer-area-link">
+                CCTV {{ $areaItem->name }}
+              </a>
+              @if(!$loop->last)
+                <span class="text-secondary opacity-50">•</span>
+              @endif
+            @endforeach
+          </div>
+        </div>
+      @endif
 
       <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center small gap-2">
         <span>&copy; 2026 RV CCTV TECHNOLOGY BALI. {{ $isId ? 'Hak cipta dilindungi undang-undang.' : 'All rights reserved.' }}</span>

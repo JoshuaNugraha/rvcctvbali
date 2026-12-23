@@ -219,6 +219,21 @@
             <a href="{{ $homeUrl }}#list-paket" class="btn btn-outline-dark w-100 rounded-pill fw-semibold">
               {{ $isId ? 'Lihat Daftar Harga Paket CCTV' : 'View CCTV Package Pricelist' }}
             </a>
+            @if(isset($serviceAreaList) && $serviceAreaList->count() > 0)
+              <div class="small text-muted border-top pt-3 mt-3">
+                <strong>{{ $isId ? 'Area Layanan Bali:' : 'Bali Service Areas:' }}</strong>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                  @foreach($serviceAreaList as $areaItem)
+                    @php
+                      $areaUrl = $isId
+                          ? route('areas.show', ['serviceArea' => $areaItem->slug])
+                          : route('areas.show', ['serviceArea' => $areaItem->slug, 'lang' => 'en']);
+                    @endphp
+                    <a href="{{ $areaUrl }}" class="bali-area-chip text-decoration-none">CCTV {{ $areaItem->name }}</a>
+                  @endforeach
+                </div>
+              </div>
+            @endif
           </div>
         </div>
       </div>

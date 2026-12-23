@@ -325,5 +325,7 @@ class DemoDataSeeder extends Seeder
                 $featureItem
             );
         }
+
+        $this->call(ServiceAreaSeeder::class);
     }
 }

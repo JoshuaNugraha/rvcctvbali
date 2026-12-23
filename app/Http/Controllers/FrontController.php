@@ -9,6 +9,7 @@ use App\Models\Channel;
 use App\Models\Package;
 use App\Models\PastProject;
 use App\Models\Promotion;
+use App\Models\ServiceArea;
 use App\Models\Setting;
 use App\Models\Visitor;
 use Illuminate\Http\Request;
@@ -32,6 +33,7 @@ class FrontController extends Controller
         $packageList = Package::with(['channel'])->orderBy('sequence')->latest()->get();
         $promotionList = Promotion::with('media')->orderBy('sequence')->latest()->get();
         $pastProjectList = PastProject::with('media')->orderBy('sequence')->latest()->get();
+        $serviceAreaList = ServiceArea::query()->active()->ordered()->get();
         $aboutUsRecord = AboutUs::with(['media', 'features'])->latest()->first();
         $commonSettings = $this->loadCommonSettings();
 
@@ -42,6 +44,7 @@ class FrontController extends Controller
             'packageList' => $packageList,
             'promotionList' => $promotionList,
             'pastProjectList' => $pastProjectList,
+            'serviceAreaList' => $serviceAreaList,
             'aboutUsRecord' => $aboutUsRecord,
             ...$commonSettings,
         ]);
@@ -64,10 +67,13 @@ class FrontController extends Controller
             ->take(3)
             ->get();
 
+        $serviceAreaList = ServiceArea::query()->active()->ordered()->get();
+
         return view('front.package-detail', [
             'currentLang' => $currentLang,
             'package' => $package,
             'relatedPackages' => $relatedPackages,
+            'serviceAreaList' => $serviceAreaList,
             ...$this->loadCommonSettings(),
         ]);
     }
@@ -89,10 +95,52 @@ class FrontController extends Controller
             ->take(3)
             ->get();
 
+        $serviceAreaList = ServiceArea::query()->active()->ordered()->get();
+
         return view('front.project-detail', [
             'currentLang' => $currentLang,
             'project' => $pastProject,
             'relatedProjects' => $relatedProjects,
+            'serviceAreaList' => $serviceAreaList,
+            ...$this->loadCommonSettings(),
+        ]);
+    }
+
+    /**
+     * Display a dedicated local SEO landing page for a Bali service area.
+     */
+    public function showArea(Request $request, ServiceArea $serviceArea): View
+    {
+        abort_unless($serviceArea->is_active, 404);
+
+        Visitor::recordVisit($request);
+
+        $currentLang = $this->resolveLanguage($request);
+
+        $packageList = Package::with('channel')
+            ->orderBy('sequence')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $pastProjectList = PastProject::with('media')
+            ->orderBy('sequence')
+            ->latest()
+            ->take(3)
+            ->get();
+
+        $otherAreas = ServiceArea::query()
+            ->active()
+            ->whereKeyNot($serviceArea->id)
+            ->ordered()
+            ->get();
+
+        return view('front.area-detail', [
+            'currentLang' => $currentLang,
+            'serviceArea' => $serviceArea,
+            'packageList' => $packageList,
+            'pastProjectList' => $pastProjectList,
+            'otherAreas' => $otherAreas,
             ...$this->loadCommonSettings(),
         ]);
     }
@@ -119,7 +167,7 @@ TXT;
     }
 
     /**
-     * Generate XML sitemap with reciprocal hreflang links for home, packages, and projects.
+     * Generate XML sitemap with reciprocal hreflang links for home, service areas, packages, and projects.
      */
     public function sitemap(): Response
     {
@@ -164,6 +212,14 @@ TXT;
 
         $urlBlocks = [];
         $urlBlocks[] = $this->buildMultilingualUrlXml($baseUrl, $enHomeUrl, $homeLastMod, 'weekly', '1.0', $promoImages, $heroVideoMeta);
+
+        $serviceAreas = ServiceArea::query()->active()->select(['slug', 'updated_at'])->ordered()->get();
+        foreach ($serviceAreas as $serviceArea) {
+            $idUrl = route('areas.show', ['serviceArea' => $serviceArea->slug]);
+            $enUrl = route('areas.show', ['serviceArea' => $serviceArea->slug, 'lang' => 'en']);
+            $lastMod = ($serviceArea->updated_at ?? now())->toAtomString();
+            $urlBlocks[] = $this->buildMultilingualUrlXml($idUrl, $enUrl, $lastMod, 'weekly', '0.9');
+        }
 
         $packages = Package::query()->select(['slug', 'updated_at'])->orderBy('sequence')->latest()->get();
         foreach ($packages as $package) {
@@ -308,6 +364,7 @@ XML;
             Package::query()->max('updated_at'),
             Promotion::query()->max('updated_at'),
             PastProject::query()->max('updated_at'),
+            ServiceArea::query()->max('updated_at'),
             AboutUs::query()->max('updated_at'),
             AboutFeature::query()->max('updated_at'),
             Setting::query()->max('updated_at'),

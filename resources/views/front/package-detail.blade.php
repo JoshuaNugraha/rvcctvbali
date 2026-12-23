@@ -22,7 +22,7 @@
   $enUrl = route('packages.show', ['package' => $package->slug, 'lang' => 'en']);
   $canonicalUrl = $isId ? $idUrl : $enUrl;
   $homeUrl = $isId ? $baseUrl : route('home', ['lang' => 'en']);
-  $ogImageUrl = asset('logo.png');
+  $ogImageUrl = asset('images/hero-pasang-cctv-murah-bali-poster.webp');
 
   $totalChannels = $package->channel?->total_channels ?? 0;
   $channelLabel = $totalChannels ? $totalChannels . ' Channel' : 'CCTV';
@@ -248,7 +248,23 @@
               {{ $isId ? 'Pesan Paket via WhatsApp' : 'Order Package via WhatsApp' }}
             </button>
             <div class="small text-muted border-top pt-3">
-              <div><strong>{{ $isId ? 'Area Layanan:' : 'Service Area:' }}</strong> Denpasar, Badung, Canggu, Seminyak, Kuta, Ubud, Gianyar, Tabanan, Jimbaran, Nusa Dua</div>
+              <div>
+                <strong>{{ $isId ? 'Area Layanan:' : 'Service Area:' }}</strong>
+                @if(isset($serviceAreaList) && $serviceAreaList->count() > 0)
+                  <div class="d-flex flex-wrap gap-1 mt-2">
+                    @foreach($serviceAreaList as $areaItem)
+                      @php
+                        $areaUrl = $isId
+                            ? route('areas.show', ['serviceArea' => $areaItem->slug])
+                            : route('areas.show', ['serviceArea' => $areaItem->slug, 'lang' => 'en']);
+                      @endphp
+                      <a href="{{ $areaUrl }}" class="bali-area-chip text-decoration-none">CCTV {{ $areaItem->name }}</a>
+                    @endforeach
+                  </div>
+                @else
+                  Uluwatu, Denpasar, Badung, Canggu, Seminyak, Kuta, Ubud, Gianyar, Tabanan, Jimbaran, Nusa Dua, Sanur
+                @endif
+              </div>
               <div class="mt-2"><strong>WhatsApp:</strong> <a href="https://wa.me/{{ $rawDigitsPhone }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ $displayPhone }}</a></div>
             </div>
           </div>

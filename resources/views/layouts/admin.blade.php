@@ -151,6 +151,14 @@
                 <span>Past Projects</span>
             </a>
 
+            <a href="{{ route('admin.service-areas.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.service-areas.*') ? 'active' : '' }}" data-tooltip="Service Areas">
+                <svg viewBox="0 0 24 24">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Service Areas</span>
+            </a>
+
             <div class="sidebar-category-label">Information & Setup</div>
             <a href="{{ route('admin.about-us.index') }}" class="sidebar-nav-link {{ request()->routeIs('admin.about-us.*') ? 'active' : '' }}" data-tooltip="About Us">
                 <svg viewBox="0 0 24 24">

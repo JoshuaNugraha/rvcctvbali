@@ -283,8 +283,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const pkgName = triggerButton
         ? triggerButton.getAttribute('data-pkg-name')
         : 'CCTV Package Consultation (Special Website Order Price)';
+      const pkgArea = triggerButton ? triggerButton.getAttribute('data-pkg-area') : null;
       if (modalPkgInput) {
         modalPkgInput.value = pkgName || 'CCTV Package Consultation';
+      }
+      const modalAreaInput = document.getElementById('modalArea');
+      if (modalAreaInput && pkgArea) {
+        modalAreaInput.value = pkgArea;
       }
     });
   }

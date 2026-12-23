@@ -11,6 +11,7 @@ use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PastProjectController;
 use App\Http\Controllers\PhoneNumberSettingController;
 use App\Http\Controllers\PromotionController;
+use App\Http\Controllers\ServiceAreaController;
 use App\Http\Controllers\SocialMediaSettingController;
 use App\Models\Brand;
 use App\Models\Channel;
@@ -24,6 +25,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [FrontController::class, 'index'])->name('home');
 Route::get('/paket/{package:slug}', [FrontController::class, 'showPackage'])->name('packages.show');
 Route::get('/proyek/{pastProject:slug}', [FrontController::class, 'showProject'])->name('projects.show');
+Route::get('/cctv-{serviceArea:slug}', [FrontController::class, 'showArea'])
+    ->where('serviceArea', '[a-z0-9-]+')
+    ->name('areas.show');
 Route::get('/robots.txt', [FrontController::class, 'robots'])->name('robots');
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 
@@ -71,6 +75,7 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
     Route::resource('packages', PackageController::class);
     Route::resource('promotions', PromotionController::class);
     Route::resource('past-projects', PastProjectController::class);
+    Route::resource('service-areas', ServiceAreaController::class);
     Route::resource('about-us', AboutUsController::class);
     Route::resource('about-features', AboutFeatureController::class);
 
